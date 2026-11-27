@@ -115,24 +115,29 @@ def parse_ing(line):
 
 
 def ingredients(source, text):
-    ings, ust = [], []
+    """Renvoie (ingrédients, ustensiles, seq). seq donne l'ordre d'origine :
+    ("i", k) ou ("u", k). Les lignes de « Ingrédients EN » suivent cet ordre."""
+    ings, ust, seq = [], [], []
     if not text:
-        return ings, ust
+        return ings, ust, seq
     lines = [l for l in text.split("\n") if l.strip()]
     if len(lines) == 1 and "," in lines[0] and not re.match(rf"^\s*{NUM}", lines[0]):
         for part in lines[0].split(","):
             if part.strip():
+                seq.append(("i", len(ings)))
                 ings.append({"n": clean_name(part)})
-        return ings, ust
+        return ings, ust, seq
     for l in lines:
         s = l.strip()
         if source == "Quitoque" and not re.match(rf"^({NUM}|qq\b)", s):
+            seq.append(("u", len(ust)))
             ust.append(s)
             continue
         d = parse_ing(s)
         if d and d["n"]:
+            seq.append(("i", len(ings)))
             ings.append(d)
-    return ings, ust
+    return ings, ust, seq
 
 
 # ---------- contenu de page ----------
@@ -205,6 +210,53 @@ def parse_body(bl):
     return img, [s for s in sections if s["l"] or s["h"]], tips, intro
 
 
+# ---------- traduction anglaise (propriétés Nom EN / Ingrédients EN / Recette EN) ----------
+def parse_recette_en(text):
+    """« # Intro / # Steps / ## titre / # Tips », une ligne par paragraphe ou étape."""
+    intro, st, tips, mode, cur = [], [], [], "steps", None
+    for line in (text or "").split("\n"):
+        l = line.strip()
+        if not l:
+            continue
+        if l.startswith("## "):
+            cur = {"h": l[3:].strip(), "l": []}
+            st.append(cur)
+            mode = "steps"
+            continue
+        if l.startswith("# "):
+            mode = {"intro": "intro", "tips": "tips"}.get(l[2:].strip().lower(), "steps")
+            cur = None
+            continue
+        if mode == "intro":
+            intro.append(l)
+        elif mode == "tips":
+            tips.append(l)
+        else:
+            if cur is None:
+                cur = {"h": "", "l": []}
+                st.append(cur)
+            cur["l"].append(l)
+    return intro, st, tips
+
+
+def english(p, ings, ust, seq):
+    n = prop(p, "Nom EN")
+    if not n:
+        return None
+    e = {"n": n}
+    lines = [l.strip() for l in (prop(p, "Ingrédients EN") or "").split("\n") if l.strip()]
+    if lines and len(lines) == len(seq):
+        ie, ue = [None] * len(ings), [None] * len(ust)
+        for (kind, k), l in zip(seq, lines):
+            (ie if kind == "i" else ue)[k] = l
+        e["i"], e["u"] = ie, ue
+    elif lines:
+        print(f"  EN ingrédients désalignés : {n} ({len(lines)} vs {len(seq)})", file=sys.stderr)
+    intro, st, tips = parse_recette_en(prop(p, "Recette EN"))
+    e.update({"intro": intro, "st": st, "tips": tips})
+    return {k: v for k, v in e.items() if v not in (None, [], "")}
+
+
 def main():
     pages, cur = [], None
     while True:
@@ -239,14 +291,14 @@ def main():
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
     json.dump(cache, open(CACHE, "w"))
 
-    recs = []
+    recs, en = [], {}
     for p in pages:
         src = prop(p, "Source")
         img, sections, tips, intro = cache[p["id"]]["b"]
         if not img and p.get("cover"):
             c = p["cover"]
             img = c.get("external", {}).get("url") if c["type"] == "external" else None
-        ings, ust = ingredients(src, prop(p, "Ingrédients détaillés"))
+        ings, ust, seq = ingredients(src, prop(p, "Ingrédients détaillés"))
         portions = prop(p, "Portions") or (2 if src == "Quitoque" else 4)
         r = {
             "id": p["id"].replace("-", ""),
@@ -274,11 +326,17 @@ def main():
             "cr": p["created_time"][:10],
         }
         recs.append({k: v for k, v in r.items() if v not in (None, [], "")})
+        tr = english(p, ings, ust, seq)
+        if tr:
+            en[r["id"]] = tr
     recs.sort(key=lambda r: r["n"].lower())
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     data = {"built": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "recettes": recs}
     json.dump(data, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
     print(f"OK {len(recs)} recettes -> {OUT} ({os.path.getsize(OUT)//1024} Ko)", file=sys.stderr)
+    out_en = OUT.replace(".json", ".en.json")
+    json.dump({"built": data["built"], "r": en}, open(out_en, "w"), ensure_ascii=False, separators=(",", ":"))
+    print(f"EN {len(en)} traductions -> {out_en} ({os.path.getsize(out_en)//1024} Ko)", file=sys.stderr)
 
 
 if __name__ == "__main__":

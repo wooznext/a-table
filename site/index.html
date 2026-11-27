@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="À table">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>À table</title>
+<style>
+:root{
+  --bg:#F2F2F7; --surface:#FFFFFF; --surface2:#F7F7FA; --fill:rgba(118,118,128,.12); --fill2:rgba(118,118,128,.2);
+  --label:#1D1D1F; --label2:#6E6E73; --label3:#AEAEB2; --sep:rgba(60,60,67,.16);
+  --accent:#1E7A4A; --accent-soft:rgba(30,122,74,.12); --heart:#FF2D55; --no:#8E8E93;
+  --bar:rgba(249,249,251,.78); --scrim:rgba(0,0,0,.35);
+  --serif: "New York", ui-serif, "Iowan Old Style", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  --ease: cubic-bezier(.32,.72,0,1);
+  --st: env(safe-area-inset-top,0px); --sb: env(safe-area-inset-bottom,0px);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#000000; --surface:#1C1C1E; --surface2:#2C2C2E; --fill:rgba(118,118,128,.24); --fill2:rgba(118,118,128,.32);
+    --label:#F5F5F7; --label2:#98989D; --label3:#636366; --sep:rgba(84,84,88,.5);
+    --accent:#3CC47C; --accent-soft:rgba(60,196,124,.16); --heart:#FF375F;
+    --bar:rgba(22,22,24,.78); --scrim:rgba(0,0,0,.55);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--label);font:17px/1.35 var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+img{display:block}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.ico{width:24px;height:24px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ico.fill{fill:currentColor;stroke:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- structure ---------- */
+#app{min-height:100vh;padding-bottom:calc(84px + var(--sb))}
+.page{max-width:980px;margin:0 auto;padding:0 20px}
+.navbar{position:fixed;left:0;right:0;top:0;z-index:20;height:calc(44px + var(--st));padding-top:var(--st);display:flex;align-items:center;justify-content:center;
+  background:transparent;transition:background .2s,box-shadow .2s}
+.navbar.on{background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--sep)}
+.navbar .t{font-weight:600;font-size:17px;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}
+.navbar.on .t{opacity:1;transform:none}
+.head{padding-top:calc(52px + var(--st));display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.head h1{margin:0;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.2px}
+.head .sub{margin:2px 0 0;color:var(--label2);font-size:15px}
+.roundbtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--label);margin-bottom:4px}
+.roundbtn .ico{width:20px;height:20px}
+
+/* search + chips */
+.search{display:block;margin:14px 0 0;position:relative}
+.search input{width:100%;height:40px;border:0;border-radius:12px;background:var(--fill);color:var(--label);font:17px var(--sans);padding:0 36px 0 38px;-webkit-appearance:none;appearance:none}
+.search input::placeholder{color:var(--label2)}
+.search input:focus{outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.search .ico{position:absolute;left:10px;top:9px;width:22px;height:22px;color:var(--label2)}
+.search .clear{position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:50%;display:none;place-items:center;color:var(--label2)}
+.search.has .clear{display:grid}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:12px -20px 0;padding:0 20px 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:34px;padding:0 15px;border-radius:17px;background:var(--fill);font-size:15px;font-weight:500;color:var(--label);transition:background .15s,color .15s}
+.chip[aria-pressed="true"]{background:var(--label);color:var(--bg)}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;margin-top:14px;position:relative}
+.seg button{flex:1;height:32px;border-radius:8px;font-size:14px;font-weight:500;position:relative;z-index:1;color:var(--label)}
+.seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 2px 8px rgba(0,0,0,.08),0 0 0 .5px rgba(0,0,0,.04);font-weight:600}
+@media (prefers-color-scheme: dark){.seg button[aria-pressed="true"]{background:#636366}}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;margin:20px 0 8px}
+@media (min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{position:relative;display:block}
+.tile .ph{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--surface2)}
+.tile .ph img{width:100%;height:100%;object-fit:cover;transition:opacity .35s}
+.tile .ph img[data-l]{opacity:0}
+.tile:active .ph{transform:scale(.98);transition:transform .1s}
+.tile h3{margin:9px 2px 0;font:600 16px/1.25 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile .m{margin:3px 2px 0;font-size:13px;color:var(--label2);display:flex;gap:10px}
+.tile .heart{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;
+  background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.tile .heart .ico{width:19px;height:19px}
+.tile .heart[aria-pressed="true"]{color:var(--heart);background:rgba(255,255,255,.92)}
+.noimg{position:absolute;inset:0;display:flex;align-items:flex-end;padding:12px;font:600 15px/1.2 var(--serif);color:var(--label2);
+  background:linear-gradient(160deg,var(--surface2),var(--fill2))}
+.more{height:1px}
+.empty{text-align:center;padding:72px 24px 40px;color:var(--label2)}
+.empty .big{font-size:20px;font-weight:600;color:var(--label);margin:12px 0 6px}
+.empty .ico{width:44px;height:44px;color:var(--label3);stroke-width:1.5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 22px;border-radius:14px;background:var(--accent);color:#fff;font-weight:600;font-size:17px}
+.btn.ghost{background:var(--fill);color:var(--label)}
+.btn .ico{width:20px;height:20px}
+.empty .btn{margin-top:20px}
+
+/* tab bar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;padding-bottom:var(--sb);
+  background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 -.5px 0 var(--sep)}
+.tabbar .in{display:flex;width:100%;max-width:520px}
+.tab{flex:1;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:500;color:var(--label3);position:relative}
+.tab .ico{width:26px;height:26px}
+.tab[aria-current="page"]{color:var(--accent)}
+.badge{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--heart);color:#fff;font-size:12px;font-weight:600;line-height:18px;padding:0 5px;text-align:center}
+
+/* ---------- swipe deck ---------- */
+.deck-wrap{display:flex;flex-direction:column;min-height:calc(100vh - 84px - var(--sb))}
+.deck{position:relative;flex:1;min-height:420px;max-height:640px;margin:16px 0 0}
+.card{position:absolute;inset:0;border-radius:22px;overflow:hidden;background:var(--surface2);touch-action:none;user-select:none;-webkit-user-select:none;
+  box-shadow:0 10px 30px rgba(0,0,0,.12);will-change:transform}
+.card img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.card .noimg{font-size:26px;padding:24px;align-items:center;justify-content:center;text-align:center}
+.card .cap{position:absolute;left:0;right:0;bottom:0;padding:70px 22px 22px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.card .cap h2{margin:0;font:700 26px/1.15 var(--serif);text-wrap:balance}
+.card .cap p{margin:8px 0 0;font-size:15px;opacity:.9;display:flex;gap:14px}
+.card.back{transform:scale(.94) translateY(14px);box-shadow:none}
+.card.back2{transform:scale(.88) translateY(28px);opacity:.6;box-shadow:none}
+.stamp{position:absolute;top:28px;padding:6px 14px;border:3px solid;border-radius:10px;font-weight:800;font-size:24px;letter-spacing:.5px;opacity:0;text-transform:uppercase}
+.stamp.yes{left:22px;color:#4CD964;transform:rotate(-12deg)}
+.stamp.nope{right:22px;color:#fff;transform:rotate(12deg)}
+.actions{display:flex;align-items:center;justify-content:center;gap:26px;padding:22px 0 14px}
+.act{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:0 4px 18px rgba(0,0,0,.1);transition:transform .15s var(--ease)}
+.act:active{transform:scale(.9)}
+.act .ico{width:30px;height:30px;stroke-width:2.4}
+.act.no{color:var(--no)}
+.act.yes{color:var(--heart)}
+.act.undo{width:48px;height:48px;color:var(--label2)}
+.act.undo .ico{width:22px;height:22px}
+.act:disabled{opacity:.35}
+
+/* ---------- detail ---------- */
+.detail{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  transform:translateX(100%);transition:transform .42s var(--ease);box-shadow:-10px 0 30px rgba(0,0,0,.08)}
+.detail.open{transform:none}
+.detail.drag{transition:none}
+.dnav{position:fixed;z-index:2;top:0;left:0;right:0;height:calc(52px + var(--st));padding:var(--st) 12px 0;display:flex;align-items:center;justify-content:space-between;pointer-events:none;transition:background .2s,box-shadow .2s}
+.dnav.on{background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--sep)}
+.dnav .t{flex:1;text-align:center;font-weight:600;font-size:17px;opacity:0;transition:opacity .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+.dnav.on .t{opacity:1}
+.glass{pointer-events:auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:background .2s,color .2s}
+.dnav.on .glass{background:var(--fill);color:var(--label)}
+.glass .ico{width:21px;height:21px}
+.glass[aria-pressed="true"],.dnav.on .glass[aria-pressed="true"]{color:var(--heart)}
+.hero{position:relative;aspect-ratio:4/3;max-height:62vh;width:100%;overflow:hidden;background:var(--surface2)}
+@media (min-width:700px){.hero{aspect-ratio:16/8}}
+.hero img{width:100%;height:100%;object-fit:cover}
+.dbody{max-width:720px;margin:0 auto;padding:22px 20px calc(120px + var(--sb))}
+.dbody h1{margin:0;font:700 29px/1.15 var(--serif);text-wrap:balance}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.fact{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:15px;background:var(--fill);font-size:14px;font-weight:500;color:var(--label)}
+.fact .ico{width:16px;height:16px;stroke-width:2.1}
+.ns{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.intro{margin:16px 0 0;font:18px/1.5 var(--serif);color:var(--label)}
+.sect{margin:30px 0 0}
+.sect>h2{margin:0 0 10px;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+.stepper{display:flex;align-items:center;gap:2px;background:var(--fill);border-radius:10px;height:36px;padding:0 2px}
+.stepper button{width:40px;height:32px;border-radius:8px;display:grid;place-items:center}
+.stepper button:active{background:var(--fill2)}
+.stepper button:disabled{opacity:.3}
+.stepper .ico{width:18px;height:18px;stroke-width:2.4}
+.stepper output{min-width:62px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.stepper output .ico{width:17px;height:17px;stroke-width:2;color:var(--label2)}
+.list{background:var(--surface);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:baseline;gap:12px;padding:13px 16px;position:relative;min-height:50px}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--sep)}
+.row .n{flex:1;min-width:0}
+.row .n::first-letter{text-transform:uppercase}
+.row .q{color:var(--label2);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.row .x{display:block;font-size:13px;color:var(--label2);margin-top:1px}
+.foot{margin:10px 16px 0;font-size:14px;color:var(--label2)}
+.steps{counter-reset:s}
+.stepsec{margin:0 0 22px}
+.stepsec h3{display:flex;align-items:center;gap:12px;margin:0 0 10px;font-size:18px;font-weight:600}
+.num{width:30px;height:30px;flex:none;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:700}
+.stepsec ol{list-style:none;margin:0;padding:0}
+.stepsec li{position:relative;padding:0 0 12px 42px;font-size:18px;line-height:1.5}
+.stepsec li::before{content:"";position:absolute;left:13px;top:11px;width:5px;height:5px;border-radius:50%;background:var(--label3)}
+.stepsec.numbered li{counter-increment:s;padding-left:42px;margin-bottom:8px}
+.stepsec.numbered li::before{content:counter(s);width:30px;height:30px;left:0;top:-1px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:15px;font-weight:700}
+.tips{margin-top:8px;background:var(--surface);border-radius:14px;padding:4px 16px}
+.tips summary{list-style:none;cursor:pointer;padding:12px 0;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.tips summary::-webkit-details-marker{display:none}
+.tips summary .ico{width:18px;height:18px;color:var(--label3);transition:transform .2s}
+.tips[open] summary .ico{transform:rotate(90deg)}
+.tips p{margin:0 0 12px;color:var(--label2);font-size:16px;line-height:1.5}
+.srclink{display:inline-flex;align-items:center;gap:6px;margin-top:26px;color:var(--accent);font-weight:500;font-size:16px}
+.srclink .ico{width:18px;height:18px}
+.cta{position:fixed;z-index:3;left:0;right:0;bottom:0;padding:12px 20px calc(12px + var(--sb));background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 -.5px 0 var(--sep)}
+.cta .btn{width:100%;max-width:680px;margin:0 auto;display:flex;transition:background .2s,color .2s}
+.cta .btn.in{background:var(--accent-soft);color:var(--accent)}
+
+/* ---------- courses ---------- */
+.menu{margin-top:18px}
+.mrow{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;min-height:68px}
+.mrow .th{width:52px;height:52px;border-radius:10px;overflow:hidden;flex:none;background:var(--surface2)}
+.mrow .th img{width:100%;height:100%;object-fit:cover}
+.mrow{align-items:center}
+.mrow .col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.mrow .nm{font:600 16px/1.25 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mrow .stepper{height:32px}
+.mrow .stepper button{width:36px;height:28px}
+.mrow .stepper output{min-width:48px}
+.mrow .rm{width:32px;height:32px;display:grid;place-items:center;color:var(--label3)}
+.mrow .rm .ico{width:20px;height:20px}
+.aisle{margin-top:26px}
+.aisle h2{margin:0 0 8px 4px;font-size:15px;font-weight:600;color:var(--label2)}
+.item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 16px;min-height:56px;position:relative}
+.item+.item::before{content:"";position:absolute;top:0;left:56px;right:0;height:.5px;background:var(--sep)}
+.box{width:26px;height:26px;flex:none;border-radius:50%;border:2px solid var(--label3);display:grid;place-items:center;transition:all .2s var(--ease)}
+.box .ico{width:16px;height:16px;stroke-width:3;color:#fff;opacity:0;transform:scale(.4);transition:all .2s var(--ease)}
+.item[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent)}
+.item[aria-pressed="true"] .box .ico{opacity:1;transform:none}
+.item .n{flex:1;min-width:0}
+.item .n::first-letter{text-transform:uppercase}
+.item .w{display:block;font-size:13px;color:var(--label2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .q{color:var(--label2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.item[aria-pressed="true"] .n,.item[aria-pressed="true"] .q{color:var(--label3);text-decoration:line-through}
+.listactions{display:flex;gap:12px;margin-top:28px}
+.listactions .btn{flex:1}
+
+/* sheet + toast */
+.scrim{position:fixed;inset:0;z-index:50;background:var(--scrim);opacity:0;transition:opacity .25s}
+.scrim.on{opacity:1}
+.sheet{position:fixed;z-index:51;left:8px;right:8px;bottom:calc(8px + var(--sb));max-width:520px;margin:0 auto;transform:translateY(120%);transition:transform .4s var(--ease)}
+.sheet.on{transform:none}
+.sheet .grp{background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(30px);backdrop-filter:saturate(180%) blur(30px);border-radius:14px;overflow:hidden}
+.sheet .grp+.grp{margin-top:8px}
+.sheet .ttl{padding:14px 16px;text-align:center;font-size:13px;color:var(--label2)}
+.sheet .opt{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:57px;font-size:20px;color:var(--accent);border-top:.5px solid var(--sep)}
+.sheet .opt .ico{width:20px;height:20px;stroke-width:2.6}
+.sheet .opt.cancel{font-weight:600;border:0;background:var(--surface)}
+.toast{position:fixed;z-index:60;left:50%;bottom:calc(98px + var(--sb));transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:var(--label);color:var(--bg);padding:11px 18px;border-radius:22px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:center;transition:all .3s var(--ease);white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast .ico{width:18px;height:18px;stroke-width:2.6}
+.loading{display:grid;place-items:center;height:70vh;color:var(--label2)}
+.spinner{width:28px;height:28px;border-radius:50%;border:3px solid var(--fill2);border-top-color:var(--label2);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="navbar" id="navbar"><span class="t" id="navtitle"></span></div>
+<main id="app"><div class="loading"><div class="spinner"></div></div></main>
+<nav class="tabbar" id="tabbar" aria-label="Sections"><div class="in" id="tabs"></div></nav>
+<section class="detail" id="detail" aria-modal="true" role="dialog" hidden></section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.3-9.6C1.5 7.5 3.8 4 7.3 4c2 0 3.6 1.1 4.7 2.7C13.1 5.1 14.7 4 16.7 4c3.5 0 5.8 3.5 4.6 6.9-1.8 5-9.3 9.6-9.3 9.6z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C9.6 4.9 6.6 4.5 3 5.2v13.3c3.6-.7 6.6-.3 9 1.3 2.4-1.6 5.4-2 9-1.3V5.2c-3.6-.7-6.6-.3-9 1.3z"/><path d="M12 6.5v13.3"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.2l2.3 11h10.8l2-8H6.4"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></symbol>
+  <symbol id="i-cards" viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="16" rx="2.5"/><path d="M3.5 7.5v10A3.5 3.5 0 007 21h7"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+  <symbol id="i-xc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor" stroke="none" opacity=".35"/><path d="M9 9l6 6M15 9l-6 6" stroke="var(--bg)"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5l4-4 4 4"/><path d="M7 11H6a1.5 1.5 0 00-1.5 1.5v6A1.5 1.5 0 006 20h12a1.5 1.5 0 001.5-1.5v-6A1.5 1.5 0 0018 11h-1"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5c0 .8-.7 1.5-1.5 1.5h-11c-.8 0-1.5-.7-1.5-1.5v-11C4 6.7 4.7 6 5.5 6H10"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><circle cx="16.5" cy="9" r="2.5"/><path d="M16.5 14.2c2.2 0 3.7 1.5 4.2 3.8"/></symbol>
+</svg>
+
+<script>
+"use strict";
+const API = "https://automation.edkwarter.fr/webhook";
+const URL_ETAT = API + "/recettes-etat-5c1e9a";
+const URL_AVIS = API + "/recettes-avis-5c1e9a";
+const DEFAULT_SERVINGS = 4;
+
+/* ---------- utils ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const icon = (n, cls = "") => `<svg class="ico ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const norm = s => String(s || "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("atable." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("atable." + k, JSON.stringify(v)); } catch (e) {} }
+};
+const haptic = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} };
+
+/* ---------- state ---------- */
+const params = new URLSearchParams(location.search);
+if (params.get("mode") === "famille" || params.get("mode") === "nounou") store.set("mode", params.get("mode"));
+const S = {
+  mode: store.get("mode", "nounou"),
+  recipes: [], byId: new Map(),
+  fav: new Set(store.get("fav", [])), no: new Set(store.get("no", [])),
+  pending: store.get("pending", {}),        // id -> {fav,no,t}
+  outbox: store.get("outbox", []),          // [{id,fav?,no?}]
+  basket: store.get("basket", []),          // [{id,s}]
+  checked: new Set(store.get("checked", [])),
+  history: [],                              // swipe undo stack
+  tab: null, q: "", cat: "all", seg: "fav", limit: 60,
+  deckOrder: null
+};
+const TABS = {
+  nounou: [{ id: "recettes", label: "Recettes", ic: "book" }, { id: "courses", label: "Courses", ic: "cart" }],
+  famille: [{ id: "decouvrir", label: "Découvrir", ic: "cards" }, { id: "recettes", label: "Recettes", ic: "book" }, { id: "courses", label: "Courses", ic: "cart" }]
+};
+function persist() {
+  store.set("fav", [...S.fav]); store.set("no", [...S.no]);
+  store.set("pending", S.pending); store.set("outbox", S.outbox);
+  store.set("basket", S.basket); store.set("checked", [...S.checked]);
+}
+
+/* ---------- data ---------- */
+async function loadData() {
+  const r = await fetch("data/recettes.json");
+  const d = await r.json();
+  S.recipes = d.recettes;
+  S.byId = new Map(S.recipes.map(x => [x.id, x]));
+  if (!store.get("fav", null)) S.recipes.forEach(x => x.fav && S.fav.add(x.id));
+  for (const x of S.recipes) x._k = norm(x.n + " " + (x.tags || []).join(" ") + " " + (x.ing || []).map(i => i.n).join(" "));
+}
+async function syncState() {
+  try {
+    const r = await fetch(URL_ETAT, { cache: "no-store" });
+    if (!r.ok) return;
+    const d = await r.json();
+    const now = Date.now();
+    const fav = new Set(d.fav), no = new Set(d.no);
+    for (const [id, p] of Object.entries(S.pending)) {
+      if (now - p.t > 120000) { delete S.pending[id]; continue; }
+      fav.delete(id); no.delete(id);
+      if (p.fav) fav.add(id);
+      if (p.no) no.add(id);
+    }
+    S.fav = fav; S.no = no; persist(); render(true);
+  } catch (e) {}
+}
+async function flushOutbox() {
+  while (S.outbox.length) {
+    const m = S.outbox[0];
+    try {
+      const r = await fetch(URL_AVIS, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(m), keepalive: true });
+      if (!r.ok) throw new Error(r.status);
+      S.outbox.shift(); persist();
+    } catch (e) { return; }
+  }
+}
+function setAvis(id, fav, no) {
+  fav ? S.fav.add(id) : S.fav.delete(id);
+  no ? S.no.add(id) : S.no.delete(id);
+  S.pending[id] = { fav, no, t: Date.now() };
+  S.outbox = S.outbox.filter(m => m.id !== id);
+  S.outbox.push(no ? { id, no: true } : { id, fav });
+  persist(); flushOutbox();
+}
+
+/* ---------- quantities ---------- */
+const GLYPH = [[0, ""], [.25, "¼"], [1 / 3, "⅓"], [.5, "½"], [2 / 3, "⅔"], [.75, "¾"], [1, ""]];
+function frac(q) {
+  if (q >= 10) return String(Math.round(q));
+  let w = Math.floor(q), f = q - w, best = GLYPH[0];
+  for (const g of GLYPH) if (Math.abs(g[0] - f) < Math.abs(best[0] - f)) best = g;
+  if (best[0] === 1) { w += 1; best = GLYPH[0]; }
+  if (!w && !best[1]) return "¼";
+  return (w ? String(w) : "") + best[1];
+}
+const dec = q => String(Math.round(q * 10) / 10).replace(".", ",");
+function roundMetric(q) {
+  if (q < 10) return Math.round(q * 2) / 2;
+  if (q < 50) return Math.round(q);
+  if (q < 250) return Math.round(q / 5) * 5;
+  return Math.round(q / 10) * 10;
+}
+const FAMILY = { g: ["m", 1], kg: ["m", 1000], mg: ["m", .001], mL: ["v", 1], cl: ["v", 10], dl: ["v", 100], L: ["v", 1000] };
+const PLURAL = /^(gousse|pincée|brin|tranche|botte|sachet|feuille|bouquet|boîte|pot|poignée)$/;
+function fmtUnit(q, u) {
+  if (!u) return frac(q);
+  const f = FAMILY[u];
+  if (f) {
+    const base = q * f[1];
+    if (f[0] === "m") return base >= 1000 ? dec(base / 1000) + " kg" : dec(roundMetric(base)) + " g";
+    return base >= 1000 ? dec(base / 1000) + " L" : (base >= 100 ? dec(roundMetric(base / 10)) + " cl" : dec(roundMetric(base)) + " mL");
+  }
+  const n = frac(q);
+  const plural = q > 1 && PLURAL.test(u) ? u + "s" : u;
+  return n + " " + plural;
+}
+function fmtIng(i, k) {
+  if (i.q == null) return i.t || "";
+  if (i.q2) {
+    const a = fmtUnit(i.q * k, i.u), b = fmtUnit(i.q2 * k, i.u);
+    const ua = a.split(" ").slice(1).join(" ");
+    return a.split(" ")[0] + "–" + b.split(" ")[0] + (ua ? " " + ua : "");
+  }
+  return fmtUnit(i.q * k, i.u);
+}
+const baseServ = r => r.p || 2;
+
+/* ---------- shopping list ---------- */
+const AISLES = [
+  ["leg", "Fruits et légumes"], ["vian", "Boucherie et poissonnerie"], ["crem", "Crèmerie et frais"],
+  ["boul", "Boulangerie"], ["epi", "Épicerie"], ["plac", "À vérifier au placard"]
+];
+const KW = {
+  plac: "sel|gros sel|fleur de sel|poivre|poivre moulu|eau|huile|huile d'olive|huile neutre|huile de tournesol|vinaigre|sucre|sucre en poudre|eau chaude|eau froide",
+  epi: "lait de coco|creme de coco|beurre de cacahuete|creme balsamique|boisson vegetale|sauce|bouillon|concentre|puree de tomate|coulis|tomates concassees|pulpe de tomate|herbes de provence|epice|curry|paprika|cumin|curcuma|cannelle|muscade|ras el hanout|piment d'espelette|levure|chocolat|cacao|miel|confiture|moutarde|mayonnaise|ketchup|pesto|tahin|houmous",
+  vian: "poulet|boeuf|porc|veau|agneau|dinde|canard|saucisses?|lardons?|jambon|chorizo|bacon|merguez|steak|viande|saumon|cabillaud|lieu|colin|thon|crevettes?|maquereau|poisson|truite|daurade|dorade|sardines?|anchois|moules?|saint-jacques|langoustines?|haddock|merlu|chair a saucisse|pancetta|bresaola|escalopes?|filet mignon|cuisse|blanc de|echine|roti|boulettes|calamars?|encornets?|coppa|speck|guanciale|tournedos|paleron|bavette|rumsteck|cote",
+  crem: "lait|creme|beurre|fromage|yaourt|yogourt|oeufs?|emmental|mozzarella|parmesan|parmigiano|comte|chevre|feta|ricotta|mascarpone|burrata|cheddar|gruyere|mimolette|reblochon|raclette|roquefort|gorgonzola|scamorza|stracciatella|cream cheese|tofu|skyr|pecorino|halloumi|brousse|camembert|brie|crottins?|grana padano|tomme|cantal|fourme|bleu|pate feuilletee|pate brisee|pate a pizza|pate sablee|gnocchi|tortellini|ravioli|girasolis|pates fraiches|emince|emincés|houmous frais|tzatziki",
+  leg: "ail|oignons?|echalotes?|carottes?|poireaux?|courgettes?|aubergines?|tomates?|tomates cerises?|poivrons?|salade|laitue|mache|roquette|epinards?|pousses d'epinards|chou|choux|brocolis?|champignons?|pommes? de terre|grenailles?|patates? douces?|concombres?|radis|fenouil|celeri|celeri-rave|navets?|panais|potiron|potimarron|courge|butternut|betteraves?|avocats?|citrons?|citron vert|oranges?|pommes?|poires?|bananes?|fraises?|framboises?|mangues?|ananas|peches?|abricots?|figues?|raisins?|grenades?|cebettes?|oignons? nouveaux?|gingembre|persil|persil plat|coriandre|menthe|basilic|ciboulette|aneth|estragon|thym|romarin|sauge|laurier|haricots verts|petits pois frais|asperges?|endives?|mais frais|pak choi|pak-choi|citronnelle|pasteque|melon|cerises?|fruits|kiwis?|clementines?|mandarines?|blettes?|artichauts?|edamame|feves|cresson|chou-fleur|chou rouge|chou kale|kale|shiitake|pleurotes|piment|cebette|pamplemousse|litchis|myrtilles|noix de coco fraiche",
+  boul: "pain|baguette|brioche|tortillas?|wraps?|pitas?|buns?|focaccia|naan|pain de mie|ciabatta|bagels?|croissants?"
+};
+const KWRE = Object.fromEntries(Object.entries(KW).map(([k, v]) => [k, new RegExp("(^|[^a-z])(" + v + ")($|[^a-z])")]));
+function aisle(name) {
+  const n = norm(name);
+  if (KWRE.plac.test(n) && !/(sel de|selle|huile de sesame|huile de truffe|sucre glace|sucre vanille|cassonade)/.test(n) && n.split(" ").length <= 4) return "plac";
+  for (const k of ["epi", "vian", "crem", "leg", "boul"]) if (KWRE[k].test(n)) return k;
+  return "epi";
+}
+const keyOf = n => norm(n).replace(/\b(bio|fr-bio-\d+|label rouge|aop|igp)\b/g, "").replace(/\s+/g, " ").trim().split(" ").map(w => w.length > 3 ? w.replace(/[sx]$/, "") : w).join(" ");
+function shoppingList() {
+  const rows = new Map();
+  for (const b of S.basket) {
+    const r = S.byId.get(b.id); if (!r) continue;
+    const k = b.s / baseServ(r);
+    for (const i of r.ing || []) {
+      const key = keyOf(i.n); if (!key) continue;
+      let row = rows.get(key);
+      if (!row) { row = { key, n: i.n, parts: {}, qual: false, from: new Set() }; rows.set(key, row); }
+      row.from.add(r.n);
+      if (i.q == null) { row.qual = true; continue; }
+      const f = FAMILY[i.u];
+      const fk = f ? f[0] : (i.u || "#");
+      const mul = f ? f[1] : 1;
+      const p = row.parts[fk] || (row.parts[fk] = { q: 0, u: f ? (f[0] === "m" ? "g" : "mL") : i.u });
+      p.q += (i.q2 || i.q) * mul * k;
+    }
+  }
+  const out = Object.fromEntries(AISLES.map(a => [a[0], []]));
+  for (const row of rows.values()) {
+    const parts = Object.values(row.parts).map(p => fmtUnit(p.q, p.u));
+    row.qty = parts.join(" + ");
+    out[aisle(row.n)].push(row);
+  }
+  for (const k in out) out[k].sort((a, b) => (S.checked.has(a.key) - S.checked.has(b.key)) || a.n.localeCompare(b.n, "fr"));
+  return out;
+}
+function inBasket(id) { return S.basket.find(b => b.id === id); }
+function toggleBasket(id, s) {
+  const b = inBasket(id);
+  if (b) S.basket = S.basket.filter(x => x.id !== id);
+  else S.basket.push({ id, s: s || DEFAULT_SERVINGS });
+  if (!S.basket.length) S.checked.clear();
+  persist(); renderTabs();
+  return !b;
+}
+
+/* ---------- filters ---------- */
+const CATS = [
+  ["all", "Tout", () => true],
+  ["plat", "Plats", r => r.c === "Plat principal"],
+  ["entree", "Entrées", r => r.c === "Entrée" || r.c === "Salade" || r.c === "Apéritif"],
+  ["dessert", "Desserts", r => r.c === "Dessert"],
+  ["soupe", "Soupes", r => r.c === "Soupe"],
+  ["rapide", "Rapide", r => r.t && r.t <= 20]
+];
+function filtered(base) {
+  const q = norm(S.q).trim().split(/\s+/).filter(Boolean);
+  const cat = CATS.find(c => c[0] === S.cat) || CATS[0];
+  return base.filter(r => cat[2](r) && q.every(w => r._k.includes(w)));
+}
+const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ? "Bonjour" : h < 18 ? "Bon après-midi" : h < 22 ? "Bonsoir" : "Bonne nuit"; };
+
+/* ---------- render: shell ---------- */
+const app = $("#app");
+function currentTabs() { return TABS[S.mode]; }
+function renderTabs() {
+  const n = S.basket.length;
+  $("#tabs").innerHTML = currentTabs().map(t => `<a class="tab" href="#/${t.id}" ${S.tab === t.id ? 'aria-current="page"' : ""}>${icon(t.ic)}<span>${t.label}</span>${t.id === "courses" && n ? `<span class="badge">${n}</span>` : ""}</a>`).join("");
+}
+function head(title, sub, withMode = true) {
+  $("#navtitle").textContent = title;
+  return `<div class="head"><div><h1>${esc(title)}</h1>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}</div>${withMode ? `<button class="roundbtn" data-act="mode" aria-label="Changer de profil">${icon("person")}</button>` : ""}</div>`;
+}
+function tile(r) {
+  const fav = S.fav.has(r.id);
+  return `<a class="tile" href="#/r/${r.id}">
+    <div class="ph">${r.img ? `<img src="${esc(r.img)}" alt="" loading="lazy" decoding="async" data-l onload="this.removeAttribute('data-l')" onerror="this.remove()">` : `<div class="noimg">${esc(r.n)}</div>`}</div>
+    ${S.mode === "famille" ? `<button class="heart" data-act="fav" data-id="${r.id}" aria-pressed="${fav}" aria-label="${fav ? "Retirer des favoris" : "Ajouter aux favoris"}">${icon("heart", fav ? "fill" : "")}</button>` : ""}
+    <h3>${esc(r.n)}</h3>
+    <div class="m">${r.t ? `<span>${r.t} min</span>` : ""}${r.c && r.c !== "Plat principal" ? `<span>${esc(r.c)}</span>` : ""}</div>
+  </a>`;
+}
+function searchBar() {
+  return `<label class="search ${S.q ? "has" : ""}">${icon("search")}<span class="sr">Rechercher</span><input id="q" type="search" placeholder="Recette, ingrédient…" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"><button class="clear" data-act="clearq" aria-label="Effacer">${icon("xc")}</button></label>`;
+}
+function chips() {
+  return `<div class="chips" role="toolbar">${CATS.map(c => `<button class="chip" data-act="cat" data-v="${c[0]}" aria-pressed="${S.cat === c[0]}">${c[1]}</button>`).join("")}</div>`;
+}
+
+/* ---------- render: recettes ---------- */
+function recettesView() {
+  let base, title, sub = "";
+  if (S.mode === "nounou") {
+    base = S.recipes.filter(r => S.fav.has(r.id));
+    title = greeting();
+    sub = base.length ? `${base.length} recette${base.length > 1 ? "s" : ""} favorite${base.length > 1 ? "s" : ""}` : "";
+  } else {
+    title = "Recettes";
+    base = S.seg === "fav" ? S.recipes.filter(r => S.fav.has(r.id)) : S.seg === "no" ? S.recipes.filter(r => S.no.has(r.id)) : S.recipes;
+  }
+  const list = filtered(base);
+  const shown = list.slice(0, S.limit);
+  let html = `<div class="page">${head(title, sub)}`;
+  if (S.mode === "famille") html += `<div class="seg" role="toolbar">${[["fav", "Favoris"], ["all", "Toutes"], ["no", "Écartées"]].map(s => `<button data-act="seg" data-v="${s[0]}" aria-pressed="${S.seg === s[0]}">${s[1]}</button>`).join("")}</div>`;
+  if (base.length > 8 || S.q || S.cat !== "all") html += searchBar() + chips();
+  if (!base.length) {
+    html += S.mode === "nounou"
+      ? `<div class="empty">${icon("heart")}<div class="big">Pas encore de favoris</div></div>`
+      : S.seg === "fav" ? `<div class="empty">${icon("heart")}<div class="big">Pas encore de favoris</div><a class="btn" href="#/decouvrir">${icon("cards")}Trier des recettes</a></div>`
+      : `<div class="empty">${icon("x")}<div class="big">Aucune recette écartée</div></div>`;
+  } else if (!list.length) {
+    html += `<div class="empty">${icon("search")}<div class="big">Aucun résultat</div><button class="btn ghost" data-act="reset">Effacer les filtres</button></div>`;
+  } else {
+    html += `<div class="grid">${shown.map(tile).join("")}</div>${list.length > shown.length ? `<div class="more" id="more"></div>` : ""}`;
+  }
+  return html + `</div>`;
+}
+
+/* ---------- render: découvrir ---------- */
+function deckList() {
+  if (!S.deckOrder) {
+    const pool = S.recipes.filter(r => r.c !== "Boisson" && r.c !== "Sauce");
+    const score = r => (r.img ? 0 : 2) + (r.st ? 0 : 1) + Math.random() * 1.5;
+    S.deckOrder = pool.map(r => [r.id, score(r)]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+  }
+  return S.deckOrder.filter(id => !S.fav.has(id) && !S.no.has(id)).map(id => S.byId.get(id)).filter(Boolean);
+}
+function cardHTML(r, cls) {
+  return `<div class="card ${cls}" data-id="${r.id}">
+    ${r.img ? `<img src="${esc(r.img)}" alt="" decoding="async">` : `<div class="noimg">${esc(r.n)}</div>`}
+    <div class="cap"><h2>${esc(r.n)}</h2><p>${r.t ? `<span>${r.t} min</span>` : ""}${r.c ? `<span>${esc(r.c)}</span>` : ""}</p></div>
+    <span class="stamp yes">Favori</span><span class="stamp nope">Non</span>
+  </div>`;
+}
+function decouvrirView() {
+  const deck = deckList();
+  let html = `<div class="page deck-wrap">${head("Découvrir", deck.length ? `${deck.length} recettes à trier` : "")}`;
+  if (!deck.length) {
+    html += `<div class="empty">${icon("check")}<div class="big">Tout est trié</div><a class="btn" href="#/recettes">${icon("book")}Voir les favoris</a></div></div>`;
+    return html;
+  }
+  const top = deck.slice(0, 3);
+  html += `<div class="deck" id="deck">${top.map((r, i) => cardHTML(r, i === 0 ? "top" : i === 1 ? "back" : "back2")).reverse().join("")}</div>
+    <div class="actions">
+      <button class="act no" data-act="swipe" data-v="no" aria-label="Pas pour nous">${icon("x")}</button>
+      <button class="act undo" data-act="undo" aria-label="Annuler" ${S.history.length ? "" : "disabled"}>${icon("undo")}</button>
+      <button class="act yes" data-act="swipe" data-v="yes" aria-label="Favori">${icon("heart", "fill")}</button>
+    </div></div>`;
+  const nx = deck[3]; if (nx && nx.img) { const im = new Image(); im.src = nx.img; }
+  return html;
+}
+function decide(id, yes) {
+  S.history.push({ id, fav: S.fav.has(id), no: S.no.has(id) });
+  if (S.history.length > 30) S.history.shift();
+  setAvis(id, yes, !yes);
+  haptic();
+}
+function flyOut(card, yes, dx = 0, dy = 0) {
+  const w = window.innerWidth;
+  card.style.transition = "transform .38s cubic-bezier(.2,.7,.3,1), opacity .38s";
+  card.style.transform = `translate(${(yes ? 1 : -1) * w * 1.3}px, ${dy + 40}px) rotate(${(yes ? 1 : -1) * 24}deg)`;
+  card.style.opacity = "0";
+  const st = card.querySelector(yes ? ".stamp.yes" : ".stamp.nope"); if (st) st.style.opacity = 1;
+  decide(card.dataset.id, yes);
+  setTimeout(() => render(), 300);
+}
+function bindDeck() {
+  const deck = $("#deck"); if (!deck) return;
+  const card = deck.querySelector(".card.top"); if (!card) return;
+  const back = deck.querySelector(".card.back");
+  let sx = 0, sy = 0, dx = 0, dy = 0, t0 = 0, down = false;
+  const yesS = card.querySelector(".stamp.yes"), noS = card.querySelector(".stamp.nope");
+  card.addEventListener("pointerdown", e => { down = true; sx = e.clientX; sy = e.clientY; dx = dy = 0; t0 = performance.now(); card.setPointerCapture(e.pointerId); card.style.transition = "none"; if (back) back.style.transition = "none"; });
+  card.addEventListener("pointermove", e => {
+    if (!down) return;
+    dx = e.clientX - sx; dy = e.clientY - sy;
+    card.style.transform = `translate(${dx}px, ${dy * .35}px) rotate(${dx / 18}deg)`;
+    const p = Math.min(Math.abs(dx) / 110, 1);
+    yesS.style.opacity = dx > 0 ? p : 0; noS.style.opacity = dx < 0 ? p : 0;
+    if (back) { const s = .94 + .06 * p; back.style.transform = `scale(${s}) translateY(${14 * (1 - p)}px)`; }
+  });
+  const end = () => {
+    if (!down) return; down = false;
+    const dt = performance.now() - t0, v = Math.abs(dx) / Math.max(dt, 1);
+    if (Math.abs(dx) < 6 && Math.abs(dy) < 6 && dt < 350) { card.style.transform = ""; location.hash = "#/r/" + card.dataset.id; return; }
+    if (Math.abs(dx) > card.offsetWidth * .28 || (v > .55 && Math.abs(dx) > 40)) return flyOut(card, dx > 0, dx, dy * .35);
+    card.style.transition = "transform .5s cubic-bezier(.2,1.4,.4,1)";
+    card.style.transform = ""; yesS.style.opacity = noS.style.opacity = 0;
+    if (back) { back.style.transition = "transform .4s var(--ease)"; back.style.transform = ""; }
+  };
+  card.addEventListener("pointerup", end);
+  card.addEventListener("pointercancel", end);
+}
+
+/* ---------- render: courses ---------- */
+function coursesView() {
+  let html = `<div class="page">${head("Courses", S.basket.length ? `${S.basket.length} recette${S.basket.length > 1 ? "s" : ""} au menu` : "")}`;
+  if (!S.basket.length) {
+    return html + `<div class="empty">${icon("cart")}<div class="big">La liste est vide</div><a class="btn" href="#/recettes">${icon("book")}Choisir des recettes</a></div></div>`;
+  }
+  html += `<div class="list menu">${S.basket.map(b => {
+    const r = S.byId.get(b.id); if (!r) return "";
+    return `<div class="row mrow"><a class="th" href="#/r/${r.id}">${r.img ? `<img src="${esc(r.img)}" alt="" loading="lazy">` : ""}</a>
+      <div class="col"><a class="nm" href="#/r/${r.id}">${esc(r.n)}</a>
+      <div class="stepper"><button data-act="bserv" data-id="${r.id}" data-v="-1" aria-label="Moins de couverts" ${b.s <= 1 ? "disabled" : ""}>${icon("minus")}</button><output aria-label="Couverts">${icon("people")}${b.s}</output><button data-act="bserv" data-id="${r.id}" data-v="1" aria-label="Plus de couverts">${icon("plus")}</button></div></div>
+      <button class="rm" data-act="brm" data-id="${r.id}" aria-label="Retirer du menu">${icon("x")}</button></div>`;
+  }).join("")}</div>`;
+  const L = shoppingList();
+  for (const [k, label] of AISLES) {
+    const rows = L[k]; if (!rows.length) continue;
+    html += `<section class="aisle"><h2>${label}</h2><div class="list">${rows.map(row => `<button class="item" data-act="check" data-k="${esc(row.key)}" aria-pressed="${S.checked.has(row.key)}">
+      <span class="box">${icon("check")}</span>
+      <span class="n">${esc(row.n)}${S.basket.length > 1 ? `<span class="w">${esc([...row.from].join(", "))}</span>` : ""}</span>
+      <span class="q">${esc(row.qty || "")}</span></button>`).join("")}</div></section>`;
+  }
+  html += `<div class="listactions"><button class="btn ghost" data-act="share">${icon("share")}Partager</button><button class="btn ghost" data-act="clear">${icon("trash")}Vider</button></div></div>`;
+  return html;
+}
+function listText() {
+  const L = shoppingList(); let t = "Courses\n";
+  for (const [k, label] of AISLES) {
+    const rows = L[k].filter(r => !S.checked.has(r.key)); if (!rows.length) continue;
+    t += `\n${label}\n` + rows.map(r => `- ${r.n}${r.qty ? " : " + r.qty : ""}`).join("\n") + "\n";
+  }
+  return t;
+}
+
+/* ---------- render: detail ---------- */
+const detail = $("#detail");
+let wake = null, detailId = null, detailServ = DEFAULT_SERVINGS;
+const NSCOL = { A: "#038141", B: "#85BB2F", C: "#E5A000", D: "#EE8100", E: "#E63E11" };
+function detailHTML(r) {
+  const k = detailServ / baseServ(r);
+  const fav = S.fav.has(r.id), inb = !!inBasket(r.id);
+  const hasQ = (r.ing || []).some(i => i.q != null);
+  const sections = r.st || [];
+  const titled = sections.some(s => s.h);
+  let steps = "";
+  if (sections.length) {
+    let n = 0;
+    steps = `<section class="sect"><h2>Préparation</h2><div class="steps">${sections.map(s => {
+      if (s.h) { n++; return `<div class="stepsec"><h3><span class="num">${n}</span>${esc(s.h)}</h3><ol>${s.l.map(l => `<li>${esc(l)}</li>`).join("")}</ol></div>`; }
+      return `<div class="stepsec ${titled ? "" : "numbered"}"><ol>${s.l.map(l => `<li>${esc(l)}</li>`).join("")}</ol></div>`;
+    }).join("")}</div></section>`;
+  }
+  return `
+  <div class="dnav" id="dnav">
+    <button class="glass" data-act="back" aria-label="Retour">${icon("back")}</button>
+    <span class="t">${esc(r.n)}</span>
+    ${S.mode === "famille" ? `<button class="glass" data-act="dfav" aria-pressed="${fav}" aria-label="${fav ? "Retirer des favoris" : "Ajouter aux favoris"}">${icon("heart", fav ? "fill" : "")}</button>` : `<span style="width:38px"></span>`}
+  </div>
+  <div class="hero">${r.img ? `<img src="${esc(r.img)}" alt="">` : `<div class="noimg" style="font-size:28px;padding:28px">${esc(r.n)}</div>`}</div>
+  <div class="dbody">
+    <h1>${esc(r.n)}</h1>
+    <div class="facts">
+      ${r.t ? `<span class="fact">${icon("clock")}${r.t} min</span>` : ""}
+      ${r.ns ? `<span class="fact"><span class="ns" style="background:${NSCOL[r.ns] || "#888"}">${esc(r.ns)}</span>Nutri-Score</span>` : ""}
+      ${r.th ? `<span class="fact">${icon("bolt")}Thermomix</span>` : ""}
+      ${r.c ? `<span class="fact">${esc(r.c)}</span>` : ""}
+    </div>
+    ${(r.intro || []).map(p => `<p class="intro">${esc(p)}</p>`).join("")}
+    <section class="sect">
+      <h2>Ingrédients ${hasQ ? `<div class="stepper"><button data-act="serv" data-v="-1" aria-label="Moins de couverts" ${detailServ <= 1 ? "disabled" : ""}>${icon("minus")}</button><output aria-live="polite">${detailServ} pers.</output><button data-act="serv" data-v="1" aria-label="Plus de couverts">${icon("plus")}</button></div>` : ""}</h2>
+      <div class="list" id="inglist">${ingRows(r, k)}</div>
+      ${r.ust && r.ust.length ? `<p class="foot">Ustensiles : ${esc(r.ust.join(", "))}</p>` : ""}
+    </section>
+    ${steps}
+    ${r.tips && r.tips.length ? `<details class="tips"><summary>Conseils${icon("chev")}</summary>${r.tips.map(t => `<p>${esc(t)}</p>`).join("")}</details>` : ""}
+    ${r.url ? `<a class="srclink" href="${esc(r.url)}" target="_blank" rel="noopener">${icon("ext")}Voir sur ${esc(r.s || "le site")}</a>` : ""}
+  </div>
+  <div class="cta"><button class="btn ${inb ? "in" : ""}" data-act="dbasket">${inb ? icon("check") + "Dans les courses" : icon("cart") + "Ajouter aux courses"}</button></div>`;
+}
+function ingRows(r, k) {
+  return (r.ing || []).map(i => `<div class="row"><span class="n">${esc(i.n)}${i.x && !/^\d/.test(i.x) ? `<span class="x">${esc(i.x)}</span>` : ""}</span><span class="q">${esc(fmtIng(i, k))}</span></div>`).join("");
+}
+function openDetail(id) {
+  const r = S.byId.get(id); if (!r) { location.hash = "#/" + (S.tab || ""); return; }
+  const b = inBasket(id);
+  if (detailId !== id) detailServ = b ? b.s : DEFAULT_SERVINGS;
+  detailId = id;
+  detail.innerHTML = detailHTML(r);
+  detail.hidden = false;
+  detail.scrollTop = 0;
+  requestAnimationFrame(() => requestAnimationFrame(() => detail.classList.add("open")));
+  document.body.style.overflow = "hidden";
+  requestWake();
+}
+function closeDetail() {
+  if (detail.hidden) return;
+  detail.classList.remove("open");
+  document.body.style.overflow = "";
+  detailId = null;
+  releaseWake();
+  setTimeout(() => { if (!detail.classList.contains("open")) { detail.hidden = true; detail.innerHTML = ""; } }, 450);
+}
+async function requestWake() { try { if ("wakeLock" in navigator && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); } } catch (e) {} }
+function releaseWake() { try { wake && wake.release(); } catch (e) {} wake = null; }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { if (detailId) requestWake(); syncState(); } });
+detail.addEventListener("scroll", () => { const n = $("#dnav"); if (n) n.classList.toggle("on", detail.scrollTop > detail.querySelector(".hero").offsetHeight - 70); }, { passive: true });
+
+/* edge swipe to go back */
+(() => {
+  let sx = 0, sy = 0, dx = 0, on = false, lock = null;
+  detail.addEventListener("touchstart", e => { const t = e.touches[0]; if (t.clientX > 28) return; on = true; lock = null; sx = t.clientX; sy = t.clientY; dx = 0; }, { passive: true });
+  detail.addEventListener("touchmove", e => {
+    if (!on) return; const t = e.touches[0]; dx = t.clientX - sx; const dy = t.clientY - sy;
+    if (lock === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) lock = Math.abs(dx) > Math.abs(dy);
+    if (!lock) return;
+    detail.classList.add("drag"); detail.style.transform = `translateX(${Math.max(0, dx)}px)`;
+  }, { passive: true });
+  detail.addEventListener("touchend", () => {
+    if (!on) return; on = false; detail.classList.remove("drag");
+    if (lock && dx > window.innerWidth * .3) { detail.style.transform = ""; goBack(); }
+    else detail.style.transform = "";
+  });
+})();
+function goBack() { if (history.length > 1 && S._fromApp) history.back(); else location.hash = "#/" + (S.tab || currentTabs()[0].id); }
+
+/* ---------- sheet / toast ---------- */
+function toast(msg, ic = "check") {
+  const t = $("#toast"); t.innerHTML = icon(ic) + esc(msg); t.classList.add("on");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1800);
+}
+function modeSheet() {
+  const scrim = document.createElement("div"); scrim.className = "scrim";
+  const sh = document.createElement("div"); sh.className = "sheet"; sh.setAttribute("role", "dialog");
+  sh.innerHTML = `<div class="grp"><div class="ttl">Qui utilise l'application ?</div>
+    <button class="opt" data-m="nounou">${S.mode === "nounou" ? icon("check") : ""}Nounou</button>
+    <button class="opt" data-m="famille">${S.mode === "famille" ? icon("check") : ""}Famille</button></div>
+    <div class="grp"><button class="opt cancel" data-m="">Annuler</button></div>`;
+  document.body.append(scrim, sh);
+  requestAnimationFrame(() => { scrim.classList.add("on"); sh.classList.add("on"); });
+  const close = () => { scrim.classList.remove("on"); sh.classList.remove("on"); setTimeout(() => { scrim.remove(); sh.remove(); }, 400); };
+  scrim.onclick = close;
+  sh.onclick = e => {
+    const b = e.target.closest("[data-m]"); if (!b) return;
+    if (b.dataset.m && b.dataset.m !== S.mode) {
+      S.mode = b.dataset.m; store.set("mode", S.mode); S.seg = "fav"; S.cat = "all"; S.q = "";
+      location.hash = "#/" + currentTabs()[0].id;
+    }
+    close();
+  };
+}
+
+/* ---------- router ---------- */
+function route() {
+  const h = location.hash.replace(/^#\/?/, "");
+  const [a, b] = h.split("/");
+  if (a === "r" && b) {
+    if (!S.tab) { S.tab = currentTabs()[0].id; render(); }
+    openDetail(b); return;
+  }
+  closeDetail();
+  const tabs = currentTabs();
+  const t = tabs.find(x => x.id === a) ? a : tabs[0].id;
+  if (t !== S.tab) { S.tab = t; S.limit = 60; render(); window.scrollTo(0, 0); }
+}
+window.addEventListener("hashchange", () => { S._fromApp = true; route(); });
+
+let lastHTML = "";
+function render(soft) {
+  if (!S.recipes.length) return;
+  renderTabs();
+  const html = S.tab === "decouvrir" ? decouvrirView() : S.tab === "courses" ? coursesView() : recettesView();
+  if (soft && S.tab === "decouvrir" && $("#deck") && html === lastHTML) return;
+  if (soft && document.activeElement && document.activeElement.id === "q") { updateGridOnly(); return; }
+  lastHTML = html;
+  app.innerHTML = html;
+  if (S.tab === "decouvrir") bindDeck();
+  observeMore();
+  onScroll();
+  if (detailId && soft) { const r = S.byId.get(detailId); const dn = $("#dnav .glass[data-act=dfav]"); if (r && dn) { const f = S.fav.has(r.id); dn.setAttribute("aria-pressed", f); dn.innerHTML = icon("heart", f ? "fill" : ""); } }
+}
+function updateGridOnly() {
+  const tmp = document.createElement("div"); tmp.innerHTML = recettesView();
+  const g = tmp.querySelector(".grid, .empty"), cur = app.querySelector(".grid, .empty");
+  const more = tmp.querySelector("#more"), curMore = $("#more");
+  if (cur && g) cur.replaceWith(g); else if (g) app.querySelector(".page").append(g);
+  if (curMore) curMore.remove();
+  if (more) app.querySelector(".page").append(more);
+  $(".search").classList.toggle("has", !!S.q);
+  observeMore();
+}
+let io;
+function observeMore() {
+  if (io) io.disconnect();
+  const m = $("#more"); if (!m) return;
+  io = new IntersectionObserver(es => { if (es[0].isIntersecting) { S.limit += 60; render(); } }, { rootMargin: "800px" });
+  io.observe(m);
+}
+function onScroll() { $("#navbar").classList.toggle("on", window.scrollY > 40); }
+window.addEventListener("scroll", onScroll, { passive: true });
+
+/* ---------- events ---------- */
+document.addEventListener("input", e => {
+  if (e.target.id === "q") { S.q = e.target.value; S.limit = 60; updateGridOnly(); }
+});
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const act = el.dataset.act, id = el.dataset.id;
+  if (["fav", "dfav"].includes(act)) e.preventDefault();
+  switch (act) {
+    case "mode": modeSheet(); break;
+    case "cat": S.cat = el.dataset.v; S.limit = 60; render(); break;
+    case "seg": S.seg = el.dataset.v; S.limit = 60; render(); window.scrollTo(0, 0); break;
+    case "clearq": e.preventDefault(); S.q = ""; render(); break;
+    case "reset": S.q = ""; S.cat = "all"; render(); break;
+    case "fav": { const f = !S.fav.has(id); setAvis(id, f, false); haptic(); el.setAttribute("aria-pressed", f); el.innerHTML = icon("heart", f ? "fill" : ""); if (S.seg !== "all") setTimeout(() => render(), 250); break; }
+    case "dfav": { const f = !S.fav.has(detailId); setAvis(detailId, f, false); haptic(); el.setAttribute("aria-pressed", f); el.innerHTML = icon("heart", f ? "fill" : ""); toast(f ? "Ajouté aux favoris" : "Retiré des favoris", f ? "heart" : "x"); render(true); break; }
+    case "swipe": { const c = $("#deck .card.top"); if (c) flyOut(c, el.dataset.v === "yes"); break; }
+    case "undo": { const h = S.history.pop(); if (h) { setAvis(h.id, h.fav, h.no); S.deckOrder = [h.id, ...S.deckOrder.filter(x => x !== h.id)]; render(); } break; }
+    case "back": goBack(); break;
+    case "serv": {
+      detailServ = Math.max(1, Math.min(20, detailServ + +el.dataset.v));
+      const r = S.byId.get(detailId); $("#inglist").innerHTML = ingRows(r, detailServ / baseServ(r));
+      el.parentElement.querySelector("output").textContent = detailServ + " pers.";
+      el.parentElement.querySelector("[data-v='-1']").disabled = detailServ <= 1;
+      const b = inBasket(detailId); if (b) { b.s = detailServ; persist(); }
+      break;
+    }
+    case "dbasket": {
+      const added = toggleBasket(detailId, detailServ); haptic();
+      el.classList.toggle("in", added);
+      el.innerHTML = added ? icon("check") + "Dans les courses" : icon("cart") + "Ajouter aux courses";
+      toast(added ? "Ajouté aux courses" : "Retiré des courses", added ? "cart" : "x");
+      if (S.tab === "courses") render();
+      break;
+    }
+    case "bserv": { const b = inBasket(id); if (b) { b.s = Math.max(1, Math.min(20, b.s + +el.dataset.v)); persist(); render(); } break; }
+    case "brm": toggleBasket(id); render(); break;
+    case "check": { const k = el.dataset.k; S.checked.has(k) ? S.checked.delete(k) : S.checked.add(k); persist(); el.setAttribute("aria-pressed", S.checked.has(k)); haptic(); clearTimeout(S._ch); S._ch = setTimeout(render, 700); break; }
+    case "share": {
+      const text = listText();
+      if (navigator.share) navigator.share({ text }).catch(() => {});
+      else navigator.clipboard.writeText(text).then(() => toast("Liste copiée"));
+      break;
+    }
+    case "clear": if (confirm("Vider la liste de courses ?")) { S.basket = []; S.checked.clear(); persist(); render(); } break;
+  }
+});
+window.addEventListener("online", flushOutbox);
+
+/* ---------- boot ---------- */
+(async function boot() {
+  try { await loadData(); }
+  catch (e) { app.innerHTML = `<div class="empty">${icon("x")}<div class="big">Impossible de charger les recettes</div><button class="btn" onclick="location.reload()">Réessayer</button></div>`; return; }
+  route();
+  syncState(); flushOutbox();
+  setInterval(() => { if (document.visibilityState === "visible" && !detailId && S.tab !== "decouvrir") syncState(); }, 60000);
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>

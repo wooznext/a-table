@@ -259,6 +259,8 @@ def main():
             "img": img,
             "url": prop(p, "URL"),
             "fav": bool(prop(p, "favori")),
+            "fb": prop(p, "Favori de") or [],
+            "nb": prop(p, "Écarté par") or [],
             "ns": prop(p, "Nutriscore"),
             "kcal": prop(p, "Calories (kcal)"),
             "th": prop(p, "Équipement") == "Thermomix",

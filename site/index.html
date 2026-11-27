@@ -23,7 +23,7 @@
   --serif: "New York", ui-serif, "Iowan Old Style", Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
   --ease: cubic-bezier(.32,.72,0,1);
-  --st: env(safe-area-inset-top,0px); --sb: env(safe-area-inset-bottom,0px);
+  --st: env(safe-area-inset-top,0px); --sb: env(safe-area-inset-bottom,0px); --sbt: max(var(--sb), 6px); --tabh: calc(54px + var(--sbt));
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark){
@@ -43,6 +43,7 @@ img{display:block}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
 .ico{width:24px;height:24px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .ico.fill{fill:currentColor;stroke:none}
+[hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* ---------- structure ---------- */
@@ -54,7 +55,7 @@ img{display:block}
 .navbar .t{font-weight:600;font-size:17px;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}
 .navbar.on .t{opacity:1;transform:none}
 .head{padding-top:calc(52px + var(--st));display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.head h1{margin:0;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.2px}
+.head h1{margin:0;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.2px;text-wrap:balance}
 .head .sub{margin:2px 0 0;color:var(--label2);font-size:15px}
 .roundbtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--label);margin-bottom:4px}
 .roundbtn .ico{width:20px;height:20px}
@@ -103,7 +104,7 @@ img{display:block}
 .empty .btn{margin-top:20px}
 
 /* tab bar */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;padding-bottom:var(--sb);
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;padding-bottom:var(--sbt);
   background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 -.5px 0 var(--sep)}
 .tabbar .in{display:flex;width:100%;max-width:520px}
 .tab{flex:1;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:500;color:var(--label3);position:relative}
@@ -112,27 +113,32 @@ img{display:block}
 .badge{position:absolute;top:4px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--heart);color:#fff;font-size:12px;font-weight:600;line-height:18px;padding:0 5px;text-align:center}
 
 /* ---------- swipe deck ---------- */
-.deck-wrap{display:flex;flex-direction:column;min-height:calc(100vh - 84px - var(--sb))}
-.deck{position:relative;flex:1;min-height:420px;max-height:640px;margin:16px 0 0}
+.deck-wrap{display:flex;flex-direction:column;height:calc(100vh - var(--tabh));height:calc(100dvh - var(--tabh))}
+#app.fit{padding-bottom:0;min-height:0}
+.deck-wrap .head{padding-top:calc(var(--st) + 14px)}
+.deck-wrap .head h1{font-size:30px;line-height:36px}
+.deck{position:relative;flex:1;min-height:0;max-height:640px;margin:14px 0 0}
 .card{position:absolute;inset:0;border-radius:22px;overflow:hidden;background:var(--surface2);touch-action:none;user-select:none;-webkit-user-select:none;
   box-shadow:0 10px 30px rgba(0,0,0,.12);will-change:transform}
 .card img{width:100%;height:100%;object-fit:cover;pointer-events:none}
 .card .noimg{font-size:26px;padding:24px;align-items:center;justify-content:center;text-align:center}
 .card .cap{position:absolute;left:0;right:0;bottom:0;padding:70px 22px 22px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.72))}
-.card .cap h2{margin:0;font:700 26px/1.15 var(--serif);text-wrap:balance}
+.card .cap h2{margin:0;font:700 clamp(21px,6.4vw,26px)/1.15 var(--serif);text-wrap:balance;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .likes{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;font-weight:600}
+.card .likes .av{box-shadow:0 0 0 2px rgba(0,0,0,.3)}
 .card .cap p{margin:8px 0 0;font-size:15px;opacity:.9;display:flex;gap:14px}
 .card.back{transform:scale(.94) translateY(14px);box-shadow:none}
 .card.back2{transform:scale(.88) translateY(28px);opacity:.6;box-shadow:none}
 .stamp{position:absolute;top:28px;padding:6px 14px;border:3px solid;border-radius:10px;font-weight:800;font-size:24px;letter-spacing:.5px;opacity:0;text-transform:uppercase}
 .stamp.yes{left:22px;color:#4CD964;transform:rotate(-12deg)}
 .stamp.nope{right:22px;color:#fff;transform:rotate(12deg)}
-.actions{display:flex;align-items:center;justify-content:center;gap:26px;padding:22px 0 14px}
-.act{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:0 4px 18px rgba(0,0,0,.1);transition:transform .15s var(--ease)}
+.actions{flex:none;display:flex;align-items:center;justify-content:center;gap:28px;padding:16px 0 16px}
+.act{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:0 4px 18px rgba(0,0,0,.1);transition:transform .15s var(--ease)}
 .act:active{transform:scale(.9)}
-.act .ico{width:30px;height:30px;stroke-width:2.4}
+.act .ico{width:28px;height:28px;stroke-width:2.4}
 .act.no{color:var(--no)}
 .act.yes{color:var(--heart)}
-.act.undo{width:48px;height:48px;color:var(--label2)}
+.act.undo{width:46px;height:46px;color:var(--label2)}
 .act.undo .ico{width:22px;height:22px}
 .act:disabled{opacity:.35}
 
@@ -226,6 +232,28 @@ img{display:block}
 .listactions{display:flex;gap:12px;margin-top:28px}
 .listactions .btn{flex:1}
 
+/* membres */
+.av{--c:#8E8E93;width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;display:inline-grid;place-items:center;font-size:12px;font-weight:700;flex:none;line-height:1;letter-spacing:0}
+.avs{display:flex;align-items:center}
+.avs .av+.av{margin-left:-4px}
+.tile .avs{position:absolute;left:8px;bottom:8px}
+.tile .avs .av{width:22px;height:22px;font-size:11px;box-shadow:0 0 0 2px rgba(255,255,255,.95)}
+.roundbtn.me{background:var(--c);color:#fff;font-weight:700;font-size:16px}
+.fact .avs .av{width:20px;height:20px;font-size:10px;box-shadow:0 0 0 1.5px var(--bg)}
+.fact .avs .av+.av{margin-left:-3px}
+.whogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:28px 0 0}
+.whobtn{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 12px 22px;border-radius:22px;background:var(--surface);font-size:17px;font-weight:600;transition:transform .15s var(--ease)}
+.whobtn:active{transform:scale(.96)}
+.whobtn .av{width:76px;height:76px;font-size:32px;font-weight:600}
+.linkbtn{display:block;margin:26px auto 0;color:var(--accent);font-weight:500;font-size:16px;padding:8px}
+.sheet .who{display:flex;align-items:center;gap:12px;width:100%;height:56px;padding:0 18px 0 14px;font-size:17px;color:var(--label);border-top:.5px solid var(--sep);text-align:left}
+.sheet .who .av{width:32px;height:32px;font-size:14px}
+.sheet .who .av.nn{background:var(--fill2);color:var(--label)}
+.sheet .who .av.nn .ico{width:18px;height:18px}
+.sheet .who .nm{flex:1}
+.sheet .who .ico.ck{width:20px;height:20px;stroke-width:2.6;color:var(--accent)}
+.sheet .hint{padding:12px 18px 14px;font-size:13px;line-height:1.4;color:var(--label2);text-align:center;border-top:.5px solid var(--sep)}
+
 /* sheet + toast */
 .scrim{position:fixed;inset:0;z-index:50;background:var(--scrim);opacity:0;transition:opacity .25s}
 .scrim.on{opacity:1}
@@ -240,6 +268,9 @@ img{display:block}
 .toast{position:fixed;z-index:60;left:50%;bottom:calc(98px + var(--sb));transform:translate(-50%,20px);opacity:0;pointer-events:none;
   background:var(--label);color:var(--bg);padding:11px 18px;border-radius:22px;font-size:15px;font-weight:600;display:flex;gap:8px;align-items:center;transition:all .3s var(--ease);white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.top{bottom:auto;top:calc(var(--st) + 12px);transform:translate(-50%,-16px)}
+.toast.top.on{transform:translate(-50%,0)}
+.toast .avs .av{box-shadow:0 0 0 2px var(--label)}
 .toast .ico{width:18px;height:18px;stroke-width:2.6}
 .loading{display:grid;place-items:center;height:70vh;color:var(--label2)}
 .spinner{width:28px;height:28px;border-radius:50%;border:3px solid var(--fill2);border-top-color:var(--label2);animation:spin .8s linear infinite}
@@ -296,14 +327,23 @@ const store = {
 const haptic = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} };
 
 /* ---------- state ---------- */
+const MEMBERS = [
+  { n: "Romain", c: "#0A84FF" }, { n: "Elen", c: "#FF375F" },
+  { n: "Antoine", c: "#FF9F0A" }, { n: "Lucas", c: "#30B158" }
+];
+const NANNY = { n: "Charmaine", c: "#5E5CE6" };
+const MCOL = Object.fromEntries(MEMBERS.map(m => [m.n, m.c]).concat([[NANNY.n, NANNY.c]]));
 const params = new URLSearchParams(location.search);
 if (params.get("mode") === "famille" || params.get("mode") === "nounou") store.set("mode", params.get("mode"));
+const quiParam = MEMBERS.find(m => norm(m.n) === norm(params.get("qui") || ""));
+if (quiParam) { store.set("mode", "famille"); store.set("who", quiParam.n); }
 const S = {
   mode: store.get("mode", "nounou"),
+  who: MEMBERS.some(m => m.n === store.get("who", "")) ? store.get("who", "") : null,
   recipes: [], byId: new Map(),
-  fav: new Set(store.get("fav", [])), no: new Set(store.get("no", [])),
-  pending: store.get("pending", {}),        // id -> {fav,no,t}
-  outbox: store.get("outbox", []),          // [{id,fav?,no?}]
+  by: store.get("by", null),                // id -> {f:[prénoms], n:[prénoms]}
+  pending: store.get("pending2", {}),       // "id|who" -> {fav,no,t}
+  outbox: store.get("outbox", []).filter(m => m.who), // [{id,who,fav,no}]
   basket: store.get("basket", []),          // [{id,s}]
   checked: new Set(store.get("checked", [])),
   history: [],                              // swipe undo stack
@@ -315,8 +355,8 @@ const TABS = {
   famille: [{ id: "decouvrir", label: "Découvrir", ic: "cards" }, { id: "recettes", label: "Recettes", ic: "book" }, { id: "courses", label: "Courses", ic: "cart" }]
 };
 function persist() {
-  store.set("fav", [...S.fav]); store.set("no", [...S.no]);
-  store.set("pending", S.pending); store.set("outbox", S.outbox);
+  store.set("by", S.by); store.set("who", S.who);
+  store.set("pending2", S.pending); store.set("outbox", S.outbox);
   store.set("basket", S.basket); store.set("checked", [...S.checked]);
 }
 
@@ -326,7 +366,7 @@ async function loadData() {
   const d = await r.json();
   S.recipes = d.recettes;
   S.byId = new Map(S.recipes.map(x => [x.id, x]));
-  if (!store.get("fav", null)) S.recipes.forEach(x => x.fav && S.fav.add(x.id));
+  if (!S.by) { S.by = {}; for (const x of S.recipes) if (x.fb || x.nb) S.by[x.id] = { f: x.fb || [], n: x.nb || [] }; }
   for (const x of S.recipes) x._k = norm(x.n + " " + (x.tags || []).join(" ") + " " + (x.ing || []).map(i => i.n).join(" "));
 }
 async function syncState() {
@@ -334,15 +374,14 @@ async function syncState() {
     const r = await fetch(URL_ETAT, { cache: "no-store" });
     if (!r.ok) return;
     const d = await r.json();
+    if (!d.by) return;
     const now = Date.now();
-    const fav = new Set(d.fav), no = new Set(d.no);
-    for (const [id, p] of Object.entries(S.pending)) {
-      if (now - p.t > 120000) { delete S.pending[id]; continue; }
-      fav.delete(id); no.delete(id);
-      if (p.fav) fav.add(id);
-      if (p.no) no.add(id);
+    S.by = d.by;
+    for (const [k, p] of Object.entries(S.pending)) {
+      if (now - p.t > 120000) { delete S.pending[k]; continue; }
+      const [id, who] = k.split("|"); applyLocal(id, who, p.fav, p.no);
     }
-    S.fav = fav; S.no = no; persist(); render(true);
+    persist(); render(true);
   } catch (e) {}
 }
 async function flushOutbox() {
@@ -355,14 +394,27 @@ async function flushOutbox() {
     } catch (e) { return; }
   }
 }
+const favBy = id => { const f = (S.by[id] && S.by[id].f) || []; return MEMBERS.map(m => m.n).filter(n => f.includes(n)); };
+const noBy = id => (S.by[id] && S.by[id].n) || [];
+const isFav = (id, w = S.who) => !!w && favBy(id).includes(w);
+const isNo = (id, w = S.who) => !!w && noBy(id).includes(w);
+function applyLocal(id, who, fav, no) {
+  const e = S.by[id] || { f: [], n: [] };
+  e.f = e.f.filter(x => x !== who); e.n = e.n.filter(x => x !== who);
+  if (fav) e.f.push(who); if (no) e.n.push(who);
+  if (!e.f.length && !e.n.length) delete S.by[id]; else S.by[id] = e;
+}
 function setAvis(id, fav, no) {
-  fav ? S.fav.add(id) : S.fav.delete(id);
-  no ? S.no.add(id) : S.no.delete(id);
-  S.pending[id] = { fav, no, t: Date.now() };
-  S.outbox = S.outbox.filter(m => m.id !== id);
-  S.outbox.push({ id, fav: !!fav, no: !!no });
+  const who = S.who; if (!who) return;
+  applyLocal(id, who, !!fav, !!no);
+  S.pending[id + "|" + who] = { fav: !!fav, no: !!no, t: Date.now() };
+  S.outbox = S.outbox.filter(m => !(m.id === id && m.who === who));
+  S.outbox.push({ id, who, fav: !!fav, no: !!no });
   persist(); flushOutbox();
 }
+const avatar = (n, cls = "") => `<span class="av ${cls}" style="--c:${MCOL[n] || "#8E8E93"}" aria-hidden="true">${esc(n[0])}</span>`;
+const avatars = names => names.length ? `<span class="avs">${names.map(n => avatar(n)).join("")}</span>` : "";
+function joinNames(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " et " + a[a.length - 1]; }
 
 /* ---------- quantities ---------- */
 const GLYPH = [[0, ""], [.25, "¼"], [1 / 3, "⅓"], [.5, "½"], [2 / 3, "⅔"], [.75, "¾"], [1, ""]];
@@ -489,12 +541,16 @@ function renderTabs() {
 }
 function head(title, sub, withMode = true) {
   $("#navtitle").textContent = title;
-  return `<div class="head"><div><h1>${esc(title)}</h1>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}</div>${withMode ? `<button class="roundbtn" data-act="mode" aria-label="Changer de profil">${icon("person")}</button>` : ""}</div>`;
+  const btn = S.mode === "famille" && S.who
+    ? `<button class="roundbtn me" style="--c:${MCOL[S.who]}" data-act="mode" aria-label="Profil : ${esc(S.who)}. Changer">${esc(S.who[0])}</button>`
+    : `<button class="roundbtn me" style="--c:${NANNY.c}" data-act="mode" aria-label="Profil : ${NANNY.n}. Changer">${NANNY.n[0]}</button>`;
+  return `<div class="head"><div><h1>${esc(title)}</h1>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}</div>${withMode ? btn : ""}</div>`;
 }
 function tile(r) {
-  const fav = S.fav.has(r.id);
+  const fav = isFav(r.id);
+  const likers = favBy(r.id).filter(n => S.mode === "nounou" || n !== S.who);
   return `<a class="tile" href="#/r/${r.id}">
-    <div class="ph">${r.img ? `<img src="${esc(r.img)}" alt="" loading="lazy" decoding="async" data-l onload="this.removeAttribute('data-l')" onerror="this.remove()">` : `<div class="noimg">${esc(r.n)}</div>`}</div>
+    <div class="ph">${r.img ? `<img src="${esc(r.img)}" alt="" loading="lazy" decoding="async" data-l onload="this.removeAttribute('data-l')" onerror="this.remove()">` : `<div class="noimg">${esc(r.n)}</div>`}${avatars(likers)}</div>
     ${S.mode === "famille" ? `<button class="heart" data-act="fav" data-id="${r.id}" aria-pressed="${fav}" aria-label="${fav ? "Retirer des favoris" : "Ajouter aux favoris"}">${icon("heart", fav ? "fill" : "")}</button>` : ""}
     <h3>${esc(r.n)}</h3>
     <div class="m">${r.t ? `<span>${r.t} min</span>` : ""}${r.c && r.c !== "Plat principal" ? `<span>${esc(r.c)}</span>` : ""}</div>
@@ -510,23 +566,26 @@ function chips() {
 /* ---------- render: recettes ---------- */
 function recettesView() {
   let base, title, sub = "";
+  const byLikes = arr => arr.map(r => [r, favBy(r.id).length]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
   if (S.mode === "nounou") {
-    base = S.recipes.filter(r => S.fav.has(r.id));
-    title = greeting();
-    sub = base.length ? `${base.length} recette${base.length > 1 ? "s" : ""} favorite${base.length > 1 ? "s" : ""}` : "";
+    base = byLikes(S.recipes.filter(r => favBy(r.id).length));
+    title = greeting() + " " + NANNY.n;
+    sub = base.length ? `${base.length} recette${base.length > 1 ? "s" : ""} aimée${base.length > 1 ? "s" : ""} par la famille` : "";
   } else {
     title = "Recettes";
-    base = S.seg === "fav" ? S.recipes.filter(r => S.fav.has(r.id)) : S.seg === "no" ? S.recipes.filter(r => S.no.has(r.id)) : S.recipes;
+    base = S.seg === "fav" ? S.recipes.filter(r => isFav(r.id))
+      : S.seg === "fam" ? byLikes(S.recipes.filter(r => favBy(r.id).length))
+      : S.seg === "no" ? S.recipes.filter(r => isNo(r.id)) : S.recipes;
   }
   const list = filtered(base);
   const shown = list.slice(0, S.limit);
   let html = `<div class="page">${head(title, sub)}`;
-  if (S.mode === "famille") html += `<div class="seg" role="toolbar">${[["fav", "Favoris"], ["all", "Toutes"], ["no", "Écartées"]].map(s => `<button data-act="seg" data-v="${s[0]}" aria-pressed="${S.seg === s[0]}">${s[1]}</button>`).join("")}</div>`;
+  if (S.mode === "famille") html += `<div class="seg" role="toolbar">${[["fav", "Mes favoris"], ["fam", "Famille"], ["all", "Toutes"], ["no", "Écartées"]].map(s => `<button data-act="seg" data-v="${s[0]}" aria-pressed="${S.seg === s[0]}">${s[1]}</button>`).join("")}</div>`;
   if (base.length > 8 || S.q || S.cat !== "all") html += searchBar() + chips();
   if (!base.length) {
     html += S.mode === "nounou"
       ? `<div class="empty">${icon("heart")}<div class="big">Pas encore de favoris</div></div>`
-      : S.seg === "fav" ? `<div class="empty">${icon("heart")}<div class="big">Pas encore de favoris</div><a class="btn" href="#/decouvrir">${icon("cards")}Trier des recettes</a></div>`
+      : S.seg === "fav" || S.seg === "fam" ? `<div class="empty">${icon("heart")}<div class="big">Pas encore de favoris</div><a class="btn" href="#/decouvrir">${icon("cards")}Trier des recettes</a></div>`
       : `<div class="empty">${icon("x")}<div class="big">Aucune recette écartée</div></div>`;
   } else if (!list.length) {
     html += `<div class="empty">${icon("search")}<div class="big">Aucun résultat</div><button class="btn ghost" data-act="reset">Effacer les filtres</button></div>`;
@@ -540,21 +599,21 @@ function recettesView() {
 function deckList() {
   if (!S.deckOrder) {
     const pool = S.recipes.filter(r => r.c !== "Boisson" && r.c !== "Sauce");
-    const score = r => (r.img ? 0 : 2) + (r.st ? 0 : 1) + Math.random() * 1.5;
+    const score = r => (r.img ? 0 : 2) + (r.st ? 0 : 1) - (favBy(r.id).length ? .8 : 0) + Math.random() * 1.5;
     S.deckOrder = pool.map(r => [r.id, score(r)]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
   }
-  return S.deckOrder.filter(id => !S.fav.has(id) && !S.no.has(id)).map(id => S.byId.get(id)).filter(Boolean);
+  return S.deckOrder.filter(id => !isFav(id) && !isNo(id)).map(id => S.byId.get(id)).filter(Boolean);
 }
 function cardHTML(r, cls) {
   return `<div class="card ${cls}" data-id="${r.id}">
     ${r.img ? `<img src="${esc(r.img)}" alt="" decoding="async">` : `<div class="noimg">${esc(r.n)}</div>`}
-    <div class="cap"><h2>${esc(r.n)}</h2><p>${r.t ? `<span>${r.t} min</span>` : ""}${r.c ? `<span>${esc(r.c)}</span>` : ""}</p></div>
+    <div class="cap">${(l => l.length ? `<p class="likes">${avatars(l)}${esc(joinNames(l))} ${l.length > 1 ? "aiment" : "aime"}</p>` : "")(favBy(r.id).filter(n => n !== S.who))}<h2>${esc(r.n)}</h2><p>${r.t ? `<span>${r.t} min</span>` : ""}${r.c ? `<span>${esc(r.c)}</span>` : ""}</p></div>
     <span class="stamp yes">Favori</span><span class="stamp nope">Non</span>
   </div>`;
 }
 function decouvrirView() {
   const deck = deckList();
-  let html = `<div class="page deck-wrap">${head("Découvrir", deck.length ? `${deck.length} recettes à trier` : "")}`;
+  let html = `<div class="page deck-wrap">${head("Découvrir", deck.length ? `${deck.length} recette${deck.length > 1 ? "s" : ""} à trier` : "")}`;
   if (!deck.length) {
     html += `<div class="empty">${icon("check")}<div class="big">Tout est trié</div><a class="btn" href="#/recettes">${icon("book")}Voir les favoris</a></div></div>`;
     return html;
@@ -562,7 +621,7 @@ function decouvrirView() {
   const top = deck.slice(0, 3);
   html += `<div class="deck" id="deck">${top.map((r, i) => cardHTML(r, i === 0 ? "top" : i === 1 ? "back" : "back2")).reverse().join("")}</div>
     <div class="actions">
-      <button class="act no" data-act="swipe" data-v="no" aria-label="Pas pour nous">${icon("x")}</button>
+      <button class="act no" data-act="swipe" data-v="no" aria-label="Pas pour moi">${icon("x")}</button>
       <button class="act undo" data-act="undo" aria-label="Annuler" ${S.history.length ? "" : "disabled"}>${icon("undo")}</button>
       <button class="act yes" data-act="swipe" data-v="yes" aria-label="Favori">${icon("heart", "fill")}</button>
     </div></div>`;
@@ -570,10 +629,19 @@ function decouvrirView() {
   return html;
 }
 function decide(id, yes) {
-  S.history.push({ id, fav: S.fav.has(id), no: S.no.has(id) });
+  S.history.push({ id, fav: isFav(id), no: isNo(id) });
   if (S.history.length > 30) S.history.shift();
   setAvis(id, yes, !yes);
   haptic();
+  if (yes) matchToast(id);
+}
+function matchToast(id) {
+  const others = favBy(id).filter(n => n !== S.who);
+  if (!others.length) return;
+  const t = $("#toast");
+  t.innerHTML = avatars(others) + esc(joinNames(others) + (others.length > 1 ? " aiment aussi" : " aime aussi"));
+  t.classList.add("top", "on");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2200);
 }
 function flyOut(card, yes, dx = 0, dy = 0) {
   const w = window.innerWidth;
@@ -651,7 +719,7 @@ let wake = null, detailId = null, detailServ = DEFAULT_SERVINGS;
 const NSCOL = { A: "#038141", B: "#85BB2F", C: "#E5A000", D: "#EE8100", E: "#E63E11" };
 function detailHTML(r) {
   const k = detailServ / baseServ(r);
-  const fav = S.fav.has(r.id), inb = !!inBasket(r.id);
+  const fav = isFav(r.id), inb = !!inBasket(r.id), likers = favBy(r.id);
   const hasQ = (r.ing || []).some(i => i.q != null);
   const sections = r.st || [];
   const titled = sections.some(s => s.h);
@@ -673,6 +741,7 @@ function detailHTML(r) {
   <div class="dbody">
     <h1>${esc(r.n)}</h1>
     <div class="facts">
+      ${likers.length ? `<span class="fact">${avatars(likers)}${esc(likers.length === MEMBERS.length ? "Toute la famille" : joinNames(likers))}</span>` : ""}
       ${r.t ? `<span class="fact">${icon("clock")}${r.t} min</span>` : ""}
       ${r.ns ? `<span class="fact"><span class="ns" style="background:${NSCOL[r.ns] || "#888"}">${esc(r.ns)}</span>Nutri-Score</span>` : ""}
       ${r.th ? `<span class="fact">${icon("bolt")}Thermomix</span>` : ""}
@@ -738,15 +807,18 @@ function goBack() { if (history.length > 1 && S._fromApp) history.back(); else l
 
 /* ---------- sheet / toast ---------- */
 function toast(msg, ic = "check") {
-  const t = $("#toast"); t.innerHTML = icon(ic) + esc(msg); t.classList.add("on");
+  const t = $("#toast"); t.classList.remove("top"); t.innerHTML = icon(ic) + esc(msg); t.classList.add("on");
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1800);
 }
 function modeSheet() {
   const scrim = document.createElement("div"); scrim.className = "scrim";
   const sh = document.createElement("div"); sh.className = "sheet"; sh.setAttribute("role", "dialog");
+  const cur = S.mode === "nounou" ? "nounou" : S.who;
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
   sh.innerHTML = `<div class="grp"><div class="ttl">Qui utilise l'application ?</div>
-    <button class="opt" data-m="nounou">${S.mode === "nounou" ? icon("check") : ""}Nounou</button>
-    <button class="opt" data-m="famille">${S.mode === "famille" ? icon("check") : ""}Famille</button></div>
+    ${MEMBERS.map(m => `<button class="who" data-m="${m.n}">${avatar(m.n)}<span class="nm">${m.n}</span>${cur === m.n ? icon("check", "ck") : ""}</button>`).join("")}
+    <button class="who" data-m="nounou">${avatar(NANNY.n)}<span class="nm">${NANNY.n}</span>${cur === "nounou" ? icon("check", "ck") : ""}</button>
+    ${standalone ? "" : `<div class="hint">Pour l'ouvrir en plein écran : Partager, puis « Sur l'écran d'accueil ».</div>`}</div>
     <div class="grp"><button class="opt cancel" data-m="">Annuler</button></div>`;
   document.body.append(scrim, sh);
   requestAnimationFrame(() => { scrim.classList.add("on"); sh.classList.add("on"); });
@@ -754,12 +826,25 @@ function modeSheet() {
   scrim.onclick = close;
   sh.onclick = e => {
     const b = e.target.closest("[data-m]"); if (!b) return;
-    if (b.dataset.m && b.dataset.m !== S.mode) {
-      S.mode = b.dataset.m; store.set("mode", S.mode); S.seg = "fav"; S.cat = "all"; S.q = "";
-      location.hash = "#/" + currentTabs()[0].id;
-    }
+    if (b.dataset.m && b.dataset.m !== cur) setProfile(b.dataset.m);
     close();
   };
+}
+
+function setProfile(m) {
+  if (m === "nounou") S.mode = "nounou";
+  else { S.mode = "famille"; S.who = m; }
+  store.set("mode", S.mode); persist();
+  S.seg = "fav"; S.cat = "all"; S.q = ""; S.history = []; S.limit = 60;
+  S.tab = null;
+  location.hash = "#/" + currentTabs()[0].id;
+  route();
+  window.scrollTo(0, 0);
+}
+function whoView() {
+  return `<div class="page"><div class="head"><div><h1>Qui es-tu ?</h1><p class="sub">Chacun a ses favoris. ${NANNY.n} voit ceux de toute la famille.</p></div></div>
+    <div class="whogrid">${MEMBERS.map(m => `<button class="whobtn" data-act="pick" data-v="${m.n}">${avatar(m.n)}${m.n}</button>`).join("")}</div>
+    <button class="linkbtn" data-act="pick" data-v="nounou">Je suis ${NANNY.n}</button></div>`;
 }
 
 /* ---------- router ---------- */
@@ -780,16 +865,20 @@ window.addEventListener("hashchange", () => { S._fromApp = true; route(); });
 let lastHTML = "";
 function render(soft) {
   if (!S.recipes.length) return;
+  const picking = S.mode === "famille" && !S.who;
+  $("#tabbar").hidden = picking;
+  if (picking) { app.classList.remove("fit"); app.innerHTML = whoView(); lastHTML = ""; $("#navtitle").textContent = ""; return; }
   renderTabs();
   const html = S.tab === "decouvrir" ? decouvrirView() : S.tab === "courses" ? coursesView() : recettesView();
   if (soft && S.tab === "decouvrir" && $("#deck") && html === lastHTML) return;
   if (soft && document.activeElement && document.activeElement.id === "q") { updateGridOnly(); return; }
   lastHTML = html;
+  app.classList.toggle("fit", S.tab === "decouvrir");
   app.innerHTML = html;
   if (S.tab === "decouvrir") bindDeck();
   observeMore();
   onScroll();
-  if (detailId && soft) { const r = S.byId.get(detailId); const dn = $("#dnav .glass[data-act=dfav]"); if (r && dn) { const f = S.fav.has(r.id); dn.setAttribute("aria-pressed", f); dn.innerHTML = icon("heart", f ? "fill" : ""); } }
+  if (detailId && soft) { const r = S.byId.get(detailId); const dn = $("#dnav .glass[data-act=dfav]"); if (r && dn) { const f = isFav(r.id); dn.setAttribute("aria-pressed", f); dn.innerHTML = icon("heart", f ? "fill" : ""); } }
 }
 function updateGridOnly() {
   const tmp = document.createElement("div"); tmp.innerHTML = recettesView();
@@ -821,12 +910,13 @@ document.addEventListener("click", e => {
   if (["fav", "dfav"].includes(act)) e.preventDefault();
   switch (act) {
     case "mode": modeSheet(); break;
+    case "pick": setProfile(el.dataset.v); break;
     case "cat": S.cat = el.dataset.v; S.limit = 60; render(); break;
     case "seg": S.seg = el.dataset.v; S.limit = 60; render(); window.scrollTo(0, 0); break;
     case "clearq": e.preventDefault(); S.q = ""; render(); break;
     case "reset": S.q = ""; S.cat = "all"; render(); break;
-    case "fav": { const f = !S.fav.has(id); setAvis(id, f, false); haptic(); el.setAttribute("aria-pressed", f); el.innerHTML = icon("heart", f ? "fill" : ""); if (S.seg !== "all") setTimeout(() => render(), 250); break; }
-    case "dfav": { const f = !S.fav.has(detailId); setAvis(detailId, f, false); haptic(); el.setAttribute("aria-pressed", f); el.innerHTML = icon("heart", f ? "fill" : ""); toast(f ? "Ajouté aux favoris" : "Retiré des favoris", f ? "heart" : "x"); render(true); break; }
+    case "fav": { const f = !isFav(id); setAvis(id, f, false); haptic(); el.setAttribute("aria-pressed", f); el.innerHTML = icon("heart", f ? "fill" : ""); if (S.seg !== "all") setTimeout(() => render(), 250); if (f) matchToast(id); break; }
+    case "dfav": { const f = !isFav(detailId); setAvis(detailId, f, false); haptic(); el.setAttribute("aria-pressed", f); el.innerHTML = icon("heart", f ? "fill" : ""); toast(f ? "Ajouté aux favoris" : "Retiré des favoris", f ? "heart" : "x"); render(true); break; }
     case "swipe": { const c = $("#deck .card.top"); if (c) flyOut(c, el.dataset.v === "yes"); break; }
     case "undo": { const h = S.history.pop(); if (h) { setAvis(h.id, h.fav, h.no); S.deckOrder = [h.id, ...S.deckOrder.filter(x => x !== h.id)]; render(); } break; }
     case "back": goBack(); break;

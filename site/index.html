@@ -132,12 +132,15 @@ img{display:block}
 .stamp{position:absolute;top:28px;padding:6px 14px;border:3px solid;border-radius:10px;font-weight:800;font-size:24px;letter-spacing:.5px;opacity:0;text-transform:uppercase}
 .stamp.yes{left:22px;color:#4CD964;transform:rotate(-12deg)}
 .stamp.nope{right:22px;color:#fff;transform:rotate(12deg)}
-.actions{flex:none;display:flex;align-items:center;justify-content:center;gap:28px;padding:16px 0 16px}
+.stamp.later{left:50%;top:auto;bottom:46%;color:#FFD60A;transform:translateX(-50%);white-space:nowrap}
+.actions{flex:none;display:flex;align-items:center;justify-content:center;gap:20px;padding:16px 0 16px}
 .act{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:0 4px 18px rgba(0,0,0,.1);transition:transform .15s var(--ease)}
 .act:active{transform:scale(.9)}
 .act .ico{width:28px;height:28px;stroke-width:2.4}
 .act.no{color:var(--no)}
 .act.yes{color:var(--heart)}
+.act.later{width:50px;height:50px;color:#0A84FF}
+.act.later .ico{width:24px;height:24px;stroke-width:2.2}
 .act.undo{width:46px;height:46px;color:var(--label2)}
 .act.undo .ico{width:22px;height:22px}
 .act:disabled{opacity:.35}
@@ -347,6 +350,7 @@ const S = {
   basket: store.get("basket", []),          // [{id,s}]
   checked: new Set(store.get("checked", [])),
   history: [],                              // swipe undo stack
+  skip: store.get("skip", {}),              // who -> [ids passés, à revoir plus tard]
   tab: null, q: "", cat: "all", seg: "fav", limit: 60,
   deckOrder: null
 };
@@ -355,7 +359,7 @@ const TABS = {
   famille: [{ id: "decouvrir", label: "Découvrir", ic: "cards" }, { id: "recettes", label: "Recettes", ic: "book" }, { id: "courses", label: "Courses", ic: "cart" }]
 };
 function persist() {
-  store.set("by", S.by); store.set("who", S.who);
+  store.set("by", S.by); store.set("who", S.who); store.set("skip", S.skip);
   store.set("pending2", S.pending); store.set("outbox", S.outbox);
   store.set("basket", S.basket); store.set("checked", [...S.checked]);
 }
@@ -602,18 +606,25 @@ function deckList() {
     const score = r => (r.img ? 0 : 2) + (r.st ? 0 : 1) - (favBy(r.id).length ? .8 : 0) + Math.random() * 1.5;
     S.deckOrder = pool.map(r => [r.id, score(r)]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
   }
-  return S.deckOrder.filter(id => !isFav(id) && !isNo(id)).map(id => S.byId.get(id)).filter(Boolean);
+  const sk = mySkips(), skSet = new Set(sk);
+  const open = id => !isFav(id) && !isNo(id) && S.byId.has(id);
+  const fresh = S.deckOrder.filter(id => open(id) && !skSet.has(id));
+  return fresh.concat(sk.filter(open)).map(id => S.byId.get(id));
 }
+const mySkips = () => (S.skip[S.who] || (S.skip[S.who] = []));
+function unskip(id) { S.skip[S.who] = mySkips().filter(x => x !== id); }
 function cardHTML(r, cls) {
   return `<div class="card ${cls}" data-id="${r.id}">
     ${r.img ? `<img src="${esc(r.img)}" alt="" decoding="async">` : `<div class="noimg">${esc(r.n)}</div>`}
     <div class="cap">${(l => l.length ? `<p class="likes">${avatars(l)}${esc(joinNames(l))} ${l.length > 1 ? "aiment" : "aime"}</p>` : "")(favBy(r.id).filter(n => n !== S.who))}<h2>${esc(r.n)}</h2><p>${r.t ? `<span>${r.t} min</span>` : ""}${r.c ? `<span>${esc(r.c)}</span>` : ""}</p></div>
-    <span class="stamp yes">Favori</span><span class="stamp nope">Non</span>
+    <span class="stamp yes">Favori</span><span class="stamp nope">Non</span><span class="stamp later">Plus tard</span>
   </div>`;
 }
 function decouvrirView() {
   const deck = deckList();
-  let html = `<div class="page deck-wrap">${head("Découvrir", deck.length ? `${deck.length} recette${deck.length > 1 ? "s" : ""} à trier` : "")}`;
+  const nsk = mySkips().filter(id => !isFav(id) && !isNo(id)).length;
+  const sub = deck.length ? `${deck.length} recette${deck.length > 1 ? "s" : ""} à trier${nsk ? ` · ${nsk} pour plus tard` : ""}` : "";
+  let html = `<div class="page deck-wrap">${head("Découvrir", sub)}`;
   if (!deck.length) {
     html += `<div class="empty">${icon("check")}<div class="big">Tout est trié</div><a class="btn" href="#/recettes">${icon("book")}Voir les favoris</a></div></div>`;
     return html;
@@ -623,17 +634,20 @@ function decouvrirView() {
     <div class="actions">
       <button class="act no" data-act="swipe" data-v="no" aria-label="Pas pour moi">${icon("x")}</button>
       <button class="act undo" data-act="undo" aria-label="Annuler" ${S.history.length ? "" : "disabled"}>${icon("undo")}</button>
+      <button class="act later" data-act="swipe" data-v="later" aria-label="Passer, à revoir plus tard">${icon("clock")}</button>
       <button class="act yes" data-act="swipe" data-v="yes" aria-label="Favori">${icon("heart", "fill")}</button>
     </div></div>`;
   const nx = deck[3]; if (nx && nx.img) { const im = new Image(); im.src = nx.img; }
   return html;
 }
-function decide(id, yes) {
-  S.history.push({ id, fav: isFav(id), no: isNo(id) });
+function decide(id, dir) {
+  S.history.push({ id, fav: isFav(id), no: isNo(id), skipped: mySkips().includes(id) });
   if (S.history.length > 30) S.history.shift();
-  setAvis(id, yes, !yes);
+  unskip(id);
+  if (dir === "later") { mySkips().push(id); persist(); haptic(); return; }
+  setAvis(id, dir === "yes", dir === "no");
   haptic();
-  if (yes) matchToast(id);
+  if (dir === "yes") matchToast(id);
 }
 function matchToast(id) {
   const others = favBy(id).filter(n => n !== S.who);
@@ -643,13 +657,15 @@ function matchToast(id) {
   t.classList.add("top", "on");
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2200);
 }
-function flyOut(card, yes, dx = 0, dy = 0) {
-  const w = window.innerWidth;
+function flyOut(card, dir, dx = 0, dy = 0) {
+  const w = window.innerWidth, s = dir === "yes" ? 1 : -1;
   card.style.transition = "transform .38s cubic-bezier(.2,.7,.3,1), opacity .38s";
-  card.style.transform = `translate(${(yes ? 1 : -1) * w * 1.3}px, ${dy + 40}px) rotate(${(yes ? 1 : -1) * 24}deg)`;
+  card.style.transform = dir === "later"
+    ? `translate(${dx}px, ${-window.innerHeight}px) rotate(${dx / 18}deg)`
+    : `translate(${s * w * 1.3}px, ${dy + 40}px) rotate(${s * 24}deg)`;
   card.style.opacity = "0";
-  const st = card.querySelector(yes ? ".stamp.yes" : ".stamp.nope"); if (st) st.style.opacity = 1;
-  decide(card.dataset.id, yes);
+  const st = card.querySelector(dir === "yes" ? ".stamp.yes" : dir === "no" ? ".stamp.nope" : ".stamp.later"); if (st) st.style.opacity = 1;
+  decide(card.dataset.id, dir);
   setTimeout(() => render(), 300);
 }
 function bindDeck() {
@@ -657,23 +673,27 @@ function bindDeck() {
   const card = deck.querySelector(".card.top"); if (!card) return;
   const back = deck.querySelector(".card.back");
   let sx = 0, sy = 0, dx = 0, dy = 0, t0 = 0, down = false;
-  const yesS = card.querySelector(".stamp.yes"), noS = card.querySelector(".stamp.nope");
-  card.addEventListener("pointerdown", e => { down = true; sx = e.clientX; sy = e.clientY; dx = dy = 0; t0 = performance.now(); card.setPointerCapture(e.pointerId); card.style.transition = "none"; if (back) back.style.transition = "none"; });
+  const yesS = card.querySelector(".stamp.yes"), noS = card.querySelector(".stamp.nope"), laterS = card.querySelector(".stamp.later");
+  const isUp = () => dy < 0 && Math.abs(dy) > Math.abs(dx) * 1.2;
+  card.addEventListener("pointerdown", e => { down = true; S.dragging = true; sx = e.clientX; sy = e.clientY; dx = dy = 0; t0 = performance.now(); card.setPointerCapture(e.pointerId); card.style.transition = "none"; if (back) back.style.transition = "none"; });
   card.addEventListener("pointermove", e => {
     if (!down) return;
     dx = e.clientX - sx; dy = e.clientY - sy;
-    card.style.transform = `translate(${dx}px, ${dy * .35}px) rotate(${dx / 18}deg)`;
-    const p = Math.min(Math.abs(dx) / 110, 1);
-    yesS.style.opacity = dx > 0 ? p : 0; noS.style.opacity = dx < 0 ? p : 0;
+    const up = isUp();
+    card.style.transform = `translate(${dx}px, ${up ? dy : dy * .35}px) rotate(${dx / 18}deg)`;
+    const p = up ? Math.min(-dy / 120, 1) : Math.min(Math.abs(dx) / 110, 1);
+    yesS.style.opacity = !up && dx > 0 ? p : 0; noS.style.opacity = !up && dx < 0 ? p : 0; laterS.style.opacity = up ? p : 0;
     if (back) { const s = .94 + .06 * p; back.style.transform = `scale(${s}) translateY(${14 * (1 - p)}px)`; }
   });
   const end = () => {
-    if (!down) return; down = false;
+    if (!down) return; down = false; S.dragging = false;
     const dt = performance.now() - t0, v = Math.abs(dx) / Math.max(dt, 1);
     if (Math.abs(dx) < 6 && Math.abs(dy) < 6 && dt < 350) { card.style.transform = ""; location.hash = "#/r/" + card.dataset.id; return; }
-    if (Math.abs(dx) > card.offsetWidth * .28 || (v > .55 && Math.abs(dx) > 40)) return flyOut(card, dx > 0, dx, dy * .35);
+    const vy = -dy / Math.max(dt, 1);
+    if (isUp() && (-dy > card.offsetHeight * .22 || (vy > .55 && -dy > 50))) return flyOut(card, "later", dx, dy);
+    if (!isUp() && (Math.abs(dx) > card.offsetWidth * .28 || (v > .55 && Math.abs(dx) > 40))) return flyOut(card, dx > 0 ? "yes" : "no", dx, dy * .35);
     card.style.transition = "transform .5s cubic-bezier(.2,1.4,.4,1)";
-    card.style.transform = ""; yesS.style.opacity = noS.style.opacity = 0;
+    card.style.transform = ""; yesS.style.opacity = noS.style.opacity = laterS.style.opacity = 0;
     if (back) { back.style.transition = "transform .4s var(--ease)"; back.style.transform = ""; }
   };
   card.addEventListener("pointerup", end);
@@ -865,6 +885,7 @@ window.addEventListener("hashchange", () => { S._fromApp = true; route(); });
 let lastHTML = "";
 function render(soft) {
   if (!S.recipes.length) return;
+  if (soft && S.dragging) return;
   const picking = S.mode === "famille" && !S.who;
   $("#tabbar").hidden = picking;
   if (picking) { app.classList.remove("fit"); app.innerHTML = whoView(); lastHTML = ""; $("#navtitle").textContent = ""; return; }
@@ -917,8 +938,14 @@ document.addEventListener("click", e => {
     case "reset": S.q = ""; S.cat = "all"; render(); break;
     case "fav": { const f = !isFav(id); setAvis(id, f, false); haptic(); el.setAttribute("aria-pressed", f); el.innerHTML = icon("heart", f ? "fill" : ""); if (S.seg !== "all") setTimeout(() => render(), 250); if (f) matchToast(id); break; }
     case "dfav": { const f = !isFav(detailId); setAvis(detailId, f, false); haptic(); el.setAttribute("aria-pressed", f); el.innerHTML = icon("heart", f ? "fill" : ""); toast(f ? "Ajouté aux favoris" : "Retiré des favoris", f ? "heart" : "x"); render(true); break; }
-    case "swipe": { const c = $("#deck .card.top"); if (c) flyOut(c, el.dataset.v === "yes"); break; }
-    case "undo": { const h = S.history.pop(); if (h) { setAvis(h.id, h.fav, h.no); S.deckOrder = [h.id, ...S.deckOrder.filter(x => x !== h.id)]; render(); } break; }
+    case "swipe": { const c = $("#deck .card.top"); if (c) flyOut(c, el.dataset.v); break; }
+    case "undo": {
+      const h = S.history.pop(); if (!h) break;
+      if (isFav(h.id) !== h.fav || isNo(h.id) !== h.no) setAvis(h.id, h.fav, h.no);
+      unskip(h.id); persist();
+      S.deckOrder = [h.id, ...S.deckOrder.filter(x => x !== h.id)];
+      render(); break;
+    }
     case "back": goBack(); break;
     case "serv": {
       detailServ = Math.max(1, Math.min(20, detailServ + +el.dataset.v));

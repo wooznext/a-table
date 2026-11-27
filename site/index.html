@@ -360,7 +360,7 @@ function setAvis(id, fav, no) {
   no ? S.no.add(id) : S.no.delete(id);
   S.pending[id] = { fav, no, t: Date.now() };
   S.outbox = S.outbox.filter(m => m.id !== id);
-  S.outbox.push(no ? { id, no: true } : { id, fav });
+  S.outbox.push({ id, fav: !!fav, no: !!no });
   persist(); flushOutbox();
 }
 

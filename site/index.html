@@ -108,6 +108,7 @@ img{display:block}
 .btn.ghost{background:var(--fill);color:var(--label)}
 .btn .ico{width:20px;height:20px}
 .empty .btn{margin-top:20px}
+.empty p{margin:0 auto;max-width:300px;font-size:16px}
 
 /* tab bar */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;padding-bottom:var(--sbt);
@@ -212,19 +213,29 @@ img{display:block}
 .cta .btn{width:100%;max-width:680px;margin:0 auto;display:flex;transition:background .2s,color .2s}
 .cta .btn.in{background:var(--accent-soft);color:var(--accent)}
 
-/* ---------- courses ---------- */
-.menu{margin-top:18px}
-.mrow{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;min-height:68px}
-.mrow .th{width:52px;height:52px;border-radius:10px;overflow:hidden;flex:none;background:var(--surface2)}
+/* ---------- repas ---------- */
+.meals{margin-top:18px}
+.mrow{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;min-height:84px}
+.mrow .th{width:64px;height:64px;border-radius:12px;overflow:hidden;flex:none;background:var(--surface2)}
 .mrow .th img{width:100%;height:100%;object-fit:cover}
-.mrow{align-items:center}
-.mrow .col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.mrow .col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .mrow .nm{font:600 16px/1.25 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.mrow .stepper{height:32px}
-.mrow .stepper button{width:36px;height:28px}
-.mrow .stepper output{min-width:48px}
-.mrow .rm{width:32px;height:32px;display:grid;place-items:center;color:var(--label3)}
+.mrow .stepper{height:30px}
+.mrow .stepper button{width:34px;height:26px}
+.mrow .stepper output{min-width:44px;font-size:14px}
+.mrow .rm{width:36px;height:36px;display:grid;place-items:center;color:var(--label3)}
 .mrow .rm .ico{width:20px;height:20px}
+.shophead{margin:26px 0 0;font-size:22px;font-weight:700}
+.upnext{margin-top:18px}
+.upnext h2{margin:0 0 10px;font-size:20px;font-weight:700}
+.hrow{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:0 20px 4px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 20px}
+.hrow::-webkit-scrollbar{display:none}
+.mini{flex:none;width:136px;scroll-snap-align:start}
+.mini .ph{aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--surface2);position:relative}
+.mini .ph img{width:100%;height:100%;object-fit:cover}
+.mini .ph .noimg{font-size:13px;padding:8px}
+.mini:active .ph{transform:scale(.97);transition:transform .1s}
+.mini h3{margin:7px 2px 0;font:600 14px/1.25 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .aisle{margin-top:26px}
 .aisle h2{margin:0 0 8px 4px;font-size:15px;font-weight:600;color:var(--label2)}
 .item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 16px;min-height:56px;position:relative}
@@ -238,8 +249,11 @@ img{display:block}
 .item .w{display:block;font-size:13px;color:var(--label2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .q{color:var(--label2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .item[aria-pressed="true"] .n,.item[aria-pressed="true"] .q{color:var(--label3);text-decoration:line-through}
-.listactions{display:flex;gap:12px;margin-top:28px}
+.listactions{display:flex;gap:12px;margin-top:22px}
 .listactions .btn{flex:1}
+.clearall{margin-top:36px}
+.clearall .btn{width:100%;color:#D70015}
+@media (prefers-color-scheme: dark){.clearall .btn{color:#FF453A}}
 
 /* membres */
 .av{--c:#8E8E93;width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;display:inline-grid;place-items:center;font-size:12px;font-weight:700;flex:none;line-height:1;letter-spacing:0}
@@ -300,6 +314,7 @@ img{display:block}
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C9.6 4.9 6.6 4.5 3 5.2v13.3c3.6-.7 6.6-.3 9 1.3 2.4-1.6 5.4-2 9-1.3V5.2c-3.6-.7-6.6-.3-9 1.3z"/><path d="M12 6.5v13.3"/></symbol>
   <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.2l2.3 11h10.8l2-8H6.4"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></symbol>
+  <symbol id="i-meal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></symbol>
   <symbol id="i-cards" viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="16" rx="2.5"/><path d="M3.5 7.5v10A3.5 3.5 0 007 21h7"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
@@ -322,6 +337,7 @@ img{display:block}
 const API = "https://automation.edkwarter.fr/webhook";
 const URL_ETAT = API + "/recettes-etat-5c1e9a";
 const URL_AVIS = API + "/recettes-avis-5c1e9a";
+const URL_REPAS = API + "/recettes-repas-5c1e9a";
 const DEFAULT_SERVINGS = 4;
 
 /* ---------- utils ---------- */
@@ -338,7 +354,7 @@ const haptic = () => { try { navigator.vibrate && navigator.vibrate(8); } catch 
 /* ---------- i18n ---------- */
 const T = {
   fr: {
-    sections: "Sections", tabRecipes: "Recettes", tabShop: "Courses", tabDeck: "Découvrir",
+    sections: "Sections", tabRecipes: "Recettes", tabMeals: "Repas", tabDeck: "Découvrir",
     profile: n => `Profil : ${n}. Changer`, addFav: "Ajouter aux favoris", rmFav: "Retirer des favoris",
     search: "Rechercher", searchPh: "Recette, ingrédient…", clear: "Effacer",
     segFav: "Mes favoris", segFam: "Famille", segAll: "Toutes", segNo: "Écartées",
@@ -350,19 +366,19 @@ const T = {
     stampYes: "Favori", stampNo: "Non", stampLater: "Plus tard",
     toSort: n => `${n} recette${n > 1 ? "s" : ""} à trier`, forLater: n => ` · ${n} pour plus tard`,
     allSorted: "Tout est trié", seeFavs: "Voir les favoris", notForMe: "Pas pour moi", undo: "Annuler", later: "Passer, à revoir plus tard", fav: "Favori",
-    shopTitle: "Courses", onMenu: n => `${n} recette${n > 1 ? "s" : ""} au menu`, listEmpty: "La liste est vide", pickRecipes: "Choisir des recettes",
-    fewer: "Moins de couverts", servings: "Couverts", more: "Plus de couverts", rmMenu: "Retirer du menu",
+    shopTitle: "Courses", mealsTitle: "Repas", mealsPlanned: n => `${n} repas prévu${n > 1 ? "s" : ""}`, shopList: "Liste de courses", noMeals: "Aucun repas prévu", noMealsSub: "Parcours les recettes et ajoute celles que tu veux cuisiner.", pickRecipes: "Choisir des recettes", upNext: "Prochains repas",
+    fewer: "Moins de couverts", servings: "Couverts", more: "Plus de couverts", rmMeal: "Retirer des repas",
     a_leg: "Fruits et légumes", a_vian: "Boucherie et poissonnerie", a_crem: "Crèmerie et frais", a_boul: "Boulangerie", a_epi: "Épicerie", a_plac: "À vérifier au placard",
-    share: "Partager", clearList: "Vider", colon: " : ",
+    share: "Partager", clearAll: "Tout effacer", colon: " : ",
     back: "Retour", wholeFamily: "Toute la famille", ingredients: "Ingrédients", pers: n => `${n} pers.`, utensils: "Ustensiles : ", prep: "Préparation", tips: "Conseils",
-    viewOn: s => `Voir sur ${s}`, theSite: "le site", inShop: "Dans les courses", addShop: "Ajouter aux courses",
-    favAdded: "Ajouté aux favoris", favRemoved: "Retiré des favoris", shopAdded: "Ajouté aux courses", shopRemoved: "Retiré des courses", copied: "Liste copiée", confirmClear: "Vider la liste de courses ?",
+    viewOn: s => `Voir sur ${s}`, theSite: "le site", inMeals: "Dans les repas", addMeal: "Ajouter aux repas",
+    favAdded: "Ajouté aux favoris", favRemoved: "Retiré des favoris", mealAdded: "Ajouté aux repas", mealRemoved: "Retiré des repas", copied: "Liste copiée", confirmClear: "Tout effacer ? Les repas et la liste de courses seront vidés.",
     whoUses: "Qui utilise l'application ?", installHint: "Pour l'ouvrir en plein écran : Partager, puis « Sur l'écran d'accueil ».", cancel: "Annuler", language: "Langue",
     whoAreYou: "Qui es-tu ?", whoSub: n => `Chacun a ses favoris. ${n} voit ceux de toute la famille.`, iAm: n => `Je suis ${n}`,
     loadFail: "Impossible de charger les recettes", retry: "Réessayer", langLabel: "Langue / Language"
   },
   en: {
-    sections: "Sections", tabRecipes: "Recipes", tabShop: "Shopping", tabDeck: "Discover",
+    sections: "Sections", tabRecipes: "Recipes", tabMeals: "Meals", tabDeck: "Discover",
     profile: n => `Profile: ${n}. Change`, addFav: "Add to favorites", rmFav: "Remove from favorites",
     search: "Search", searchPh: "Recipe, ingredient…", clear: "Clear",
     segFav: "My favorites", segFam: "Family", segAll: "All", segNo: "Passed",
@@ -374,13 +390,13 @@ const T = {
     stampYes: "Favorite", stampNo: "Nope", stampLater: "Later",
     toSort: n => `${n} recipe${n > 1 ? "s" : ""} to sort`, forLater: n => ` · ${n} for later`,
     allSorted: "All sorted", seeFavs: "See favorites", notForMe: "Not for me", undo: "Undo", later: "Skip, see again later", fav: "Favorite",
-    shopTitle: "Shopping", onMenu: n => `${n} recipe${n > 1 ? "s" : ""} on the menu`, listEmpty: "The list is empty", pickRecipes: "Pick some recipes",
-    fewer: "Fewer servings", servings: "Servings", more: "More servings", rmMenu: "Remove from menu",
+    shopTitle: "Shopping", mealsTitle: "Meals", mealsPlanned: n => `${n} meal${n > 1 ? "s" : ""} planned`, shopList: "Shopping list", noMeals: "No meals planned yet", noMealsSub: "Browse the recipes and add the ones you want to cook.", pickRecipes: "Browse recipes", upNext: "Up next",
+    fewer: "Fewer servings", servings: "Servings", more: "More servings", rmMeal: "Remove from meals",
     a_leg: "Fruit and vegetables", a_vian: "Meat and fish", a_crem: "Dairy and chilled", a_boul: "Bakery", a_epi: "Pantry", a_plac: "Check your cupboard",
-    share: "Share", clearList: "Clear", colon: ": ",
+    share: "Share", clearAll: "Clear all", colon: ": ",
     back: "Back", wholeFamily: "The whole family", ingredients: "Ingredients", pers: n => `${n} servings`, utensils: "Utensils: ", prep: "Method", tips: "Tips",
-    viewOn: s => `View on ${s}`, theSite: "the site", inShop: "In the shopping list", addShop: "Add to shopping list",
-    favAdded: "Added to favorites", favRemoved: "Removed from favorites", shopAdded: "Added to shopping list", shopRemoved: "Removed from shopping list", copied: "List copied", confirmClear: "Clear the shopping list?",
+    viewOn: s => `View on ${s}`, theSite: "the site", inMeals: "In meals", addMeal: "Add to meals",
+    favAdded: "Added to favorites", favRemoved: "Removed from favorites", mealAdded: "Added to meals", mealRemoved: "Removed from meals", copied: "List copied", confirmClear: "Clear all? The meals and the shopping list will be emptied.",
     whoUses: "Who is using the app?", installHint: "To open it full screen: tap Share, then \"Add to Home Screen\".", cancel: "Cancel", language: "Language",
     whoAreYou: "Who are you?", whoSub: n => `Everyone has their own favorites. ${n} sees the whole family's.`, iAm: n => `I am ${n}`,
     loadFail: "Could not load the recipes", retry: "Try again", langLabel: "Langue / Language"
@@ -416,7 +432,10 @@ const S = {
   by: store.get("by", null),                // id -> {f:[prénoms], n:[prénoms]}
   pending: store.get("pending2", {}),       // "id|who" -> {fav,no,t}
   outbox: store.get("outbox", []).filter(m => m.who), // [{id,who,fav,no}]
-  basket: store.get("basket", []),          // [{id,s}]
+  menu: store.get("menu", []),              // repas partagés [{id,s}] (cache serveur + pending)
+  mpending: store.get("mpending", {}),      // id -> {on,s,t}
+  mclear: store.get("mclear", 0),           // horodatage du dernier "tout effacer"
+  moutbox: store.get("moutbox", []),        // [{id,on,s}|{clear:true}]
   checked: new Set(store.get("checked", [])),
   history: [],                              // swipe undo stack
   skip: store.get("skip", {}),              // who -> [ids passés, à revoir plus tard]
@@ -429,13 +448,14 @@ S.lang = savedLang() || defLang();
 let EN = null, enP = null; // traductions anglaises, chargées à la demande
 function applyLang() { document.documentElement.lang = S.lang; $("#tabbar").setAttribute("aria-label", t("sections")); }
 const TABS = {
-  nounou: [{ id: "recettes", label: "tabRecipes", ic: "book" }, { id: "courses", label: "tabShop", ic: "cart" }],
-  famille: [{ id: "decouvrir", label: "tabDeck", ic: "cards" }, { id: "recettes", label: "tabRecipes", ic: "book" }, { id: "courses", label: "tabShop", ic: "cart" }]
+  nounou: [{ id: "recettes", label: "tabRecipes", ic: "book" }, { id: "repas", label: "tabMeals", ic: "meal" }],
+  famille: [{ id: "decouvrir", label: "tabDeck", ic: "cards" }, { id: "recettes", label: "tabRecipes", ic: "book" }, { id: "repas", label: "tabMeals", ic: "meal" }]
 };
 function persist() {
   store.set("by", S.by); store.set("who", S.who); store.set("skip", S.skip);
   store.set("pending2", S.pending); store.set("outbox", S.outbox);
-  store.set("basket", S.basket); store.set("checked", [...S.checked]);
+  store.set("menu", S.menu); store.set("mpending", S.mpending); store.set("mclear", S.mclear); store.set("moutbox", S.moutbox);
+  store.set("checked", [...S.checked]);
 }
 
 /* ---------- data ---------- */
@@ -480,7 +500,64 @@ async function syncState() {
       if (now - p.t > 120000) { delete S.pending[k]; continue; }
       const [id, who] = k.split("|"); applyLocal(id, who, p.fav, p.no);
     }
+    if (Array.isArray(d.menu)) S.menu = mergeMenu(d.menu);
+    if (!S.menu.length) S.checked.clear();
     persist(); render(true);
+  } catch (e) {}
+}
+/* repas partagés : même principe que les favoris (optimiste + pending 120 s + outbox) */
+function mergeMenu(server) {
+  const now = Date.now();
+  let list = server.map(m => ({ id: m.id, s: m.s || DEFAULT_SERVINGS }));
+  if (S.mclear && now - S.mclear > 120000) S.mclear = 0;
+  if (S.mclear) list = [];
+  for (const [id, p] of Object.entries(S.mpending)) {
+    if (now - p.t > 120000) { delete S.mpending[id]; continue; }
+    const i = list.findIndex(m => m.id === id);
+    if (p.on) { if (i >= 0) list[i].s = p.s; else list.push({ id, s: p.s }); }
+    else if (i >= 0) list.splice(i, 1);
+  }
+  return list;
+}
+let mTimer = null, mFlushing = false;
+function flushMeals(delay = 0) { clearTimeout(mTimer); mTimer = setTimeout(runMealFlush, delay); }
+async function runMealFlush() {
+  if (mFlushing) return;
+  mFlushing = true;
+  try {
+    while (S.moutbox.length) {
+      const m = S.moutbox[0];
+      try {
+        const r = await fetch(URL_REPAS, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(m), keepalive: true });
+        if (!r.ok) throw new Error(r.status);
+      } catch (e) { return; }
+      const i = S.moutbox.indexOf(m); if (i >= 0) S.moutbox.splice(i, 1);
+      persist();
+    }
+  } finally { mFlushing = false; }
+}
+const inMenu = id => S.menu.find(m => m.id === id);
+function afterMenu() { if (!S.menu.length) S.checked.clear(); persist(); renderTabs(); }
+function setMeal(id, on, s, delay = 0) {
+  const i = S.menu.findIndex(m => m.id === id);
+  if (on) { s = s || DEFAULT_SERVINGS; if (i >= 0) S.menu[i].s = s; else S.menu.push({ id, s }); }
+  else if (i >= 0) S.menu.splice(i, 1);
+  S.mpending[id] = { on: !!on, s: on ? s : null, t: Date.now() };
+  S.moutbox = S.moutbox.filter(m => m.id !== id);
+  S.moutbox.push(on ? { id, on: true, s } : { id, on: false });
+  afterMenu(); flushMeals(delay);
+}
+function clearMeals() {
+  // on envoie aussi les ids connus : l'index de requête Notion a du retard sur les ajouts récents
+  const ids = S.menu.map(m => m.id);
+  S.menu = []; S.mpending = {}; S.mclear = Date.now(); S.moutbox = [{ clear: true, ids }];
+  S.checked.clear(); afterMenu(); flushMeals();
+}
+function migrateBasket() {
+  try {
+    const old = JSON.parse(localStorage.getItem("atable.basket") || "[]");
+    if (Array.isArray(old)) for (const b of old) if (b && b.id && !inMenu(b.id)) setMeal(b.id, true, b.s);
+    localStorage.removeItem("atable.basket");
   } catch (e) {}
 }
 async function flushOutbox() {
@@ -578,7 +655,7 @@ function aisle(name) {
 const keyOf = n => norm(n).replace(/\b(bio|fr-bio-\d+|label rouge|aop|igp)\b/g, "").replace(/\s+/g, " ").trim().split(" ").map(w => w.length > 3 ? w.replace(/[sx]$/, "") : w).join(" ");
 function shoppingList() {
   const rows = new Map();
-  for (const b of S.basket) {
+  for (const b of S.menu) {
     const r = S.byId.get(b.id); if (!r) continue;
     const k = b.s / baseServ(r);
     for (const [ix, i] of (r.ing || []).entries()) {
@@ -604,16 +681,6 @@ function shoppingList() {
   for (const k in out) out[k].sort((a, b) => (S.checked.has(a.key) - S.checked.has(b.key)) || a.dn.localeCompare(b.dn, S.lang));
   return out;
 }
-function inBasket(id) { return S.basket.find(b => b.id === id); }
-function toggleBasket(id, s) {
-  const b = inBasket(id);
-  if (b) S.basket = S.basket.filter(x => x.id !== id);
-  else S.basket.push({ id, s: s || DEFAULT_SERVINGS });
-  if (!S.basket.length) S.checked.clear();
-  persist(); renderTabs();
-  return !b;
-}
-
 /* ---------- filters ---------- */
 const CATS = [
   ["all", "c_all", () => true],
@@ -634,8 +701,8 @@ const greeting = () => { const h = new Date().getHours(); return t("greet", h >=
 const app = $("#app");
 function currentTabs() { return TABS[S.mode]; }
 function renderTabs() {
-  const n = S.basket.length;
-  $("#tabs").innerHTML = currentTabs().map(t => `<a class="tab" href="#/${t.id}" ${S.tab === t.id ? 'aria-current="page"' : ""}>${icon(t.ic)}<span>${esc(tl(t.label))}</span>${t.id === "courses" && n ? `<span class="badge">${n}</span>` : ""}</a>`).join("");
+  const n = S.byId && S.byId.size ? S.menu.filter(m => S.byId.has(m.id)).length : S.menu.length;
+  $("#tabs").innerHTML = currentTabs().map(t => `<a class="tab" href="#/${t.id}" ${S.tab === t.id ? 'aria-current="page"' : ""}>${icon(t.ic)}<span>${esc(tl(t.label))}</span>${t.id === "repas" && n ? `<span class="badge">${n}</span>` : ""}</a>`).join("");
 }
 const tl = k => t(k);
 const langChip = () => `<span class="langchip" role="group" aria-label="${t("langLabel")}">${["fr", "en"].map(l => `<button data-act="lang" data-v="${l}" aria-pressed="${S.lang === l}">${l.toUpperCase()}</button>`).join("<i>·</i>")}</span>`;
@@ -655,6 +722,11 @@ function tile(r) {
     <h3>${esc(rn(r))}</h3>
     <div class="m">${r.t ? `<span>${r.t} min</span>` : ""}${r.c && r.c !== "Plat principal" ? `<span>${esc(cat(r.c))}</span>` : ""}</div>
   </a>`;
+}
+function upNext() {
+  const items = S.menu.map(m => S.byId.get(m.id)).filter(Boolean);
+  if (!items.length) return "";
+  return `<section class="upnext"><h2>${t("upNext")}</h2><div class="hrow">${items.map(r => `<a class="mini" href="#/r/${r.id}"><div class="ph">${r.img ? `<img src="${esc(r.img)}" alt="" loading="lazy">` : `<div class="noimg">${esc(rn(r))}</div>`}</div><h3>${esc(rn(r))}</h3></a>`).join("")}</div></section>`;
 }
 function searchBar() {
   return `<label class="search ${S.q ? "has" : ""}">${icon("search")}<span class="sr">${t("search")}</span><input id="q" type="search" placeholder="${t("searchPh")}" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"><button class="clear" data-act="clearq" aria-label="${t("clear")}">${icon("xc")}</button></label>`;
@@ -679,7 +751,7 @@ function recettesView() {
   }
   const list = filtered(base);
   const shown = list.slice(0, S.limit);
-  let html = `<div class="page">${head(title, sub)}`;
+  let html = `<div class="page">${head(title, sub)}${upNext()}`;
   if (S.mode === "famille") html += `<div class="seg" role="toolbar">${[["fav", t("segFav")], ["fam", t("segFam")], ["all", t("segAll")], ["no", t("segNo")]].map(s => `<button data-act="seg" data-v="${s[0]}" aria-pressed="${S.seg === s[0]}">${s[1]}</button>`).join("")}</div>`;
   if (base.length > 8 || S.q || S.cat !== "all") html += searchBar() + chips();
   if (!base.length) {
@@ -796,28 +868,31 @@ function bindDeck() {
   card.addEventListener("pointercancel", end);
 }
 
-/* ---------- render: courses ---------- */
-function coursesView() {
-  let html = `<div class="page">${head(t("shopTitle"), S.basket.length ? t("onMenu", S.basket.length) : "")}`;
-  if (!S.basket.length) {
-    return html + `<div class="empty">${icon("cart")}<div class="big">${t("listEmpty")}</div><a class="btn" href="#/recettes">${icon("book")}${t("pickRecipes")}</a></div></div>`;
+/* ---------- render: repas ---------- */
+function repasView() {
+  const meals = S.menu.filter(b => S.byId.has(b.id));
+  let html = `<div class="page">${head(t("mealsTitle"), meals.length ? t("mealsPlanned", meals.length) : "")}`;
+  if (!meals.length) {
+    return html + `<div class="empty">${icon("meal")}<div class="big">${t("noMeals")}</div><p>${t("noMealsSub")}</p><a class="btn" href="#/recettes">${icon("book")}${t("pickRecipes")}</a></div></div>`;
   }
-  html += `<div class="list menu">${S.basket.map(b => {
-    const r = S.byId.get(b.id); if (!r) return "";
+  html += `<div class="list meals">${meals.map(b => {
+    const r = S.byId.get(b.id);
     return `<div class="row mrow"><a class="th" href="#/r/${r.id}">${r.img ? `<img src="${esc(r.img)}" alt="" loading="lazy">` : ""}</a>
       <div class="col"><a class="nm" href="#/r/${r.id}">${esc(rn(r))}</a>
       <div class="stepper"><button data-act="bserv" data-id="${r.id}" data-v="-1" aria-label="${t("fewer")}" ${b.s <= 1 ? "disabled" : ""}>${icon("minus")}</button><output aria-label="${t("servings")}">${icon("people")}${b.s}</output><button data-act="bserv" data-id="${r.id}" data-v="1" aria-label="${t("more")}">${icon("plus")}</button></div></div>
-      <button class="rm" data-act="brm" data-id="${r.id}" aria-label="${t("rmMenu")}">${icon("x")}</button></div>`;
+      <button class="rm" data-act="brm" data-id="${r.id}" aria-label="${t("rmMeal")}">${icon("x")}</button></div>`;
   }).join("")}</div>`;
+  html += `<h2 class="shophead">${t("shopList")}</h2>`;
   const L = shoppingList();
   for (const k of AISLES) {
     const rows = L[k]; if (!rows.length) continue;
     html += `<section class="aisle"><h2>${t("a_" + k)}</h2><div class="list">${rows.map(row => `<button class="item" data-act="check" data-k="${esc(row.key)}" aria-pressed="${S.checked.has(row.key)}">
       <span class="box">${icon("check")}</span>
-      <span class="n">${esc(row.dn)}${S.basket.length > 1 ? `<span class="w">${esc([...row.from].map(id => rn(S.byId.get(id))).join(", "))}</span>` : ""}</span>
+      <span class="n">${esc(row.dn)}${meals.length > 1 ? `<span class="w">${esc([...row.from].map(id => rn(S.byId.get(id))).join(", "))}</span>` : ""}</span>
       <span class="q">${esc(row.qty || "")}</span></button>`).join("")}</div></section>`;
   }
-  html += `<div class="listactions"><button class="btn ghost" data-act="share">${icon("share")}${t("share")}</button><button class="btn ghost" data-act="clear">${icon("trash")}${t("clearList")}</button></div></div>`;
+  html += `<div class="listactions"><button class="btn ghost" data-act="share">${icon("share")}${t("share")}</button></div>
+    <div class="clearall"><button class="btn ghost" data-act="clear">${icon("trash")}${t("clearAll")}</button></div></div>`;
   return html;
 }
 function listText() {
@@ -835,7 +910,7 @@ let wake = null, detailId = null, detailServ = DEFAULT_SERVINGS;
 const NSCOL = { A: "#038141", B: "#85BB2F", C: "#E5A000", D: "#EE8100", E: "#E63E11" };
 function detailHTML(r) {
   const k = detailServ / baseServ(r);
-  const fav = isFav(r.id), inb = !!inBasket(r.id), likers = favBy(r.id);
+  const fav = isFav(r.id), inb = !!inMenu(r.id), likers = favBy(r.id);
   const hasQ = (r.ing || []).some(i => i.q != null);
   const e = E(r);
   const sections = (e && Array.isArray(e.st) && e.st.length ? e.st : r.st) || [];
@@ -877,7 +952,7 @@ function detailHTML(r) {
     ${tips.length ? `<details class="tips"><summary>${t("tips")}${icon("chev")}</summary>${tips.map(x => `<p>${esc(x)}</p>`).join("")}</details>` : ""}
     ${r.url ? `<a class="srclink" href="${esc(r.url)}" target="_blank" rel="noopener">${icon("ext")}${esc(t("viewOn", r.s || t("theSite")))}</a>` : ""}
   </div>
-  <div class="cta"><button class="btn ${inb ? "in" : ""}" data-act="dbasket">${inb ? icon("check") + t("inShop") : icon("cart") + t("addShop")}</button></div>`;
+  <div class="cta"><button class="btn ${inb ? "in" : ""}" data-act="dmeal">${inb ? icon("check") + t("inMeals") : icon("meal") + t("addMeal")}</button></div>`;
 }
 function ingRows(r, k) {
   const en = !!E(r);
@@ -885,7 +960,7 @@ function ingRows(r, k) {
 }
 function openDetail(id) {
   const r = S.byId.get(id); if (!r) { location.hash = "#/" + (S.tab || ""); return; }
-  const b = inBasket(id);
+  const b = inMenu(id);
   if (detailId !== id) detailServ = b ? b.s : DEFAULT_SERVINGS;
   detailId = id;
   detail.innerHTML = detailHTML(r);
@@ -997,7 +1072,7 @@ function render(soft) {
   $("#tabbar").hidden = picking;
   if (picking) { app.classList.remove("fit"); app.innerHTML = whoView(); lastHTML = ""; $("#navtitle").textContent = ""; return; }
   renderTabs();
-  const html = S.tab === "decouvrir" ? decouvrirView() : S.tab === "courses" ? coursesView() : recettesView();
+  const html = S.tab === "decouvrir" ? decouvrirView() : S.tab === "repas" ? repasView() : recettesView();
   if (soft && S.tab === "decouvrir" && $("#deck") && html === lastHTML) return;
   if (soft && document.activeElement && document.activeElement.id === "q") { updateGridOnly(); return; }
   lastHTML = html;
@@ -1060,19 +1135,19 @@ document.addEventListener("click", e => {
       const r = S.byId.get(detailId); $("#inglist").innerHTML = ingRows(r, detailServ / baseServ(r));
       el.parentElement.querySelector("output").textContent = t("pers", detailServ);
       el.parentElement.querySelector("[data-v='-1']").disabled = detailServ <= 1;
-      const b = inBasket(detailId); if (b) { b.s = detailServ; persist(); }
+      if (inMenu(detailId)) setMeal(detailId, true, detailServ, 700);
       break;
     }
-    case "dbasket": {
-      const added = toggleBasket(detailId, detailServ); haptic();
+    case "dmeal": {
+      const added = !inMenu(detailId); setMeal(detailId, added, detailServ); haptic();
       el.classList.toggle("in", added);
-      el.innerHTML = added ? icon("check") + t("inShop") : icon("cart") + t("addShop");
-      toast(added ? t("shopAdded") : t("shopRemoved"), added ? "cart" : "x");
-      if (S.tab === "courses") render();
+      el.innerHTML = added ? icon("check") + t("inMeals") : icon("meal") + t("addMeal");
+      toast(added ? t("mealAdded") : t("mealRemoved"), added ? "check" : "x");
+      if (S.tab === "repas") render();
       break;
     }
-    case "bserv": { const b = inBasket(id); if (b) { b.s = Math.max(1, Math.min(20, b.s + +el.dataset.v)); persist(); render(); } break; }
-    case "brm": toggleBasket(id); render(); break;
+    case "bserv": { const b = inMenu(id); if (b) { setMeal(id, true, Math.max(1, Math.min(20, b.s + +el.dataset.v)), 700); render(); } break; }
+    case "brm": setMeal(id, false); render(); break;
     case "check": { const k = el.dataset.k; S.checked.has(k) ? S.checked.delete(k) : S.checked.add(k); persist(); el.setAttribute("aria-pressed", S.checked.has(k)); haptic(); clearTimeout(S._ch); S._ch = setTimeout(render, 700); break; }
     case "share": {
       const text = listText();
@@ -1080,10 +1155,10 @@ document.addEventListener("click", e => {
       else navigator.clipboard.writeText(text).then(() => toast(t("copied")));
       break;
     }
-    case "clear": if (confirm(t("confirmClear"))) { S.basket = []; S.checked.clear(); persist(); render(); } break;
+    case "clear": if (confirm(t("confirmClear"))) { clearMeals(); render(); } break;
   }
 });
-window.addEventListener("online", flushOutbox);
+window.addEventListener("online", () => { flushOutbox(); flushMeals(); });
 
 /* ---------- boot ---------- */
 (async function boot() {
@@ -1091,7 +1166,8 @@ window.addEventListener("online", flushOutbox);
   try { await loadData(); }
   catch (e) { app.innerHTML = `<div class="empty">${icon("x")}<div class="big">${t("loadFail")}</div><button class="btn" onclick="location.reload()">${t("retry")}</button></div>`; return; }
   route();
-  syncState(); flushOutbox();
+  migrateBasket(); render(true);
+  syncState(); flushOutbox(); flushMeals();
   setInterval(() => { if (document.visibilityState === "visible" && !detailId && S.tab !== "decouvrir") syncState(); }, 60000);
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

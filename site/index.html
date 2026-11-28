@@ -1260,7 +1260,7 @@ document.addEventListener("click", e => {
       else navigator.clipboard.writeText(text).then(() => toast(t("copied")));
       break;
     }
-    case "clear": if (confirm(t("confirmClear"))) { clearMeals(); render(); } break;
+    case "clear": if (confirm(t("confirmClear"))) { clearMeals(); render(); window.scrollTo(0, 0); } break;
   }
 });
 window.addEventListener("online", () => { flushOutbox(); flushMeals(); });

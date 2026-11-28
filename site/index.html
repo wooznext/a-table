@@ -54,7 +54,9 @@ img{display:block}
 .navbar.on{background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--sep)}
 .navbar .t{font-weight:600;font-size:17px;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}
 .navbar.on .t{opacity:1;transform:none}
-.head{padding-top:calc(52px + var(--st));display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.head{padding-top:calc(52px + var(--st));display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.head>div{min-width:0}
+.head>.roundbtn{flex:none;margin:3px 0 0}
 .head h1{margin:0;font-size:34px;line-height:41px;font-weight:700;letter-spacing:.2px;text-wrap:balance}
 .head .sub{margin:2px 0 0;color:var(--label2);font-size:15px}
 .langchip{display:inline-flex;align-items:center;gap:2px;margin-top:8px;height:26px;padding:0 4px;border-radius:13px;background:var(--fill);font-size:12px;font-weight:600;color:var(--label2)}
@@ -63,7 +65,7 @@ img{display:block}
 .langchip i{font-style:normal;opacity:.6}
 .sheet .langrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px 10px 18px;border-top:.5px solid var(--sep);font-size:17px;color:var(--label)}
 .sheet .langrow .seg{margin:0;width:128px}
-.roundbtn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--label);margin-bottom:4px}
+.roundbtn{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--label);margin-bottom:4px}
 .roundbtn .ico{width:20px;height:20px}
 
 /* search + chips */

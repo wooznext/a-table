@@ -251,20 +251,29 @@ img{display:block}
 .lnk{display:inline-flex;align-items:center;gap:2px;min-height:44px;font-size:15px;font-weight:600;color:var(--accent)}
 .lnk .ico{width:16px;height:16px;stroke-width:2.4}
 .soft{margin:0;color:var(--label2);font-size:16px}
-.ideas{display:flex;flex-direction:column;gap:12px}
-.idea{display:flex;align-items:center;gap:6px;background:var(--surface);border-radius:14px;padding:8px 8px 8px 8px;min-width:0}
-.idea .body{flex:1;min-width:0;display:flex;align-items:center;gap:12px}
-.idea .ph{flex:none;width:84px;height:84px;border-radius:10px;overflow:hidden;background:var(--surface2)}
+.ideas{gap:14px}
+.ideas.fresh .idea{animation:ifresh .38s cubic-bezier(.2,.8,.2,1) both}
+.ideas.fresh .idea:nth-child(2){animation-delay:.04s}.ideas.fresh .idea:nth-child(3){animation-delay:.08s}.ideas.fresh .idea:nth-child(4){animation-delay:.12s}.ideas.fresh .idea:nth-child(5){animation-delay:.16s}
+@keyframes ifresh{from{opacity:0;transform:translateX(18px) scale(.97)}to{opacity:1;transform:none}}
+.idea{flex:none;width:min(250px,68vw);scroll-snap-align:start;position:relative}
+.idea .body{display:block}
+.idea .ph{aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:var(--surface2);position:relative}
 .idea .ph img{width:100%;height:100%;object-fit:cover}
-.idea .ph .noimg{font-size:12px;padding:6px}
-.idea .tx{min-width:0;display:flex;flex-direction:column;gap:3px}
-.idea h3{margin:0;font:600 16px/1.25 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.idea .m{font-size:13px;color:var(--label2);display:flex;align-items:center;gap:8px;min-height:24px}
-.idea .add{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff}
-.idea .add:active{transform:scale(.92)}
-.idea .add .ico{width:22px;height:22px;stroke-width:2.6}
-.idea:has(.body:active){background:var(--surface2)}
-.moreideas{margin-top:14px;width:100%}
+.idea .ph .noimg{font-size:15px;padding:10px}
+.idea .ph::after{content:"";position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(transparent,rgba(0,0,0,.28));pointer-events:none}
+.idea .body:active .ph{transform:scale(.98);transition:transform .1s}
+.idea .ph .avs{position:absolute;left:10px;top:10px;z-index:1}
+.idea .ph .avs .av{width:26px;height:26px;font-size:12px;box-shadow:0 0 0 2px rgba(255,255,255,.95)}
+.idea h3{margin:10px 2px 0;font:600 18px/1.25 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.idea .m{margin:3px 2px 0;font-size:13px;color:var(--label2)}
+.idea .add{position:absolute;right:10px;top:calc(min(250px,68vw) - 58px);width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25),0 0 0 3px rgba(255,255,255,.9);z-index:2}
+.idea .add:active{transform:scale(.9)}
+.idea .add .ico{width:24px;height:24px;stroke-width:2.6}
+.upnext .h2row:has(.shuf){align-items:center}
+.shuf{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--accent);align-self:center}
+.shuf .ico{width:22px;height:22px;stroke-width:2.2;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.shuf.spin .ico{transform:rotate(360deg)}
+.shuf:active{transform:scale(.92)}
 .browse{display:flex;justify-content:center;margin:18px 0 0}
 .browse .lnk{color:var(--label2);font-weight:500}
 .aisle{margin-top:26px}
@@ -360,6 +369,7 @@ img{display:block}
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7"/></symbol>
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4.5c0 .8-.7 1.5-1.5 1.5h-11c-.8 0-1.5-.7-1.5-1.5v-11C4 6.7 4.7 6 5.5 6H10"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.5c2 0 3.2.9 4.3 2.6l2.4 4.8c1.1 1.7 2.3 2.6 4.3 2.6H21"/><path d="M3 17h3.5c1.4 0 2.4-.4 3.2-1.2M14.3 8.2c.8-.8 1.8-1.2 3.2-1.2H21"/><path d="M18.5 4.5L21 7l-2.5 2.5M18.5 14.5L21 17l-2.5 2.5"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11.5L12 4.5l8.5 7"/><path d="M5.5 10v9.5h5v-5.5h3v5.5h5V10"/></symbol>
   <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><circle cx="16.5" cy="9" r="2.5"/><path d="M16.5 14.2c2.2 0 3.7 1.5 4.2 3.8"/></symbol>
 </svg>
@@ -750,15 +760,22 @@ function pickIdeas(c, n = 3, seen = new Set(), keep = [], rand = Math.random) {
 function ideaPool() {
   return S.recipes.filter(r => !NOT_MAIN.has(r.c) && !inMenu(r.id)).map(r => ({ id: r.id, w: favBy(r.id).length, tag: norm((r.tags || [])[0] || ""), q: !!(r.t && r.t <= 30) })).filter(x => x.w > 0);
 }
+const N_IDEAS = 5;
 function ensureIdeas(reshuffle) {
   const pool = ideaPool(), byId = new Map(pool.map(x => [x.id, x]));
-  let keep = reshuffle ? [] : (S.ideas || []).map(id => byId.get(id)).filter(Boolean);
+  const prev = reshuffle ? [] : (S.ideas || []);
+  let keep = prev.map(id => byId.get(id)).filter(Boolean);
   if (reshuffle) {
     const cur = new Set(S.ideas || []); cur.forEach(id => S.seen.add(id));
-    if (pool.filter(x => !S.seen.has(x.id)).length < 3) S.seen = new Set(cur); // pool épuisé : on repart, en écartant juste l'affichage courant
+    if (pool.filter(x => !S.seen.has(x.id)).length < N_IDEAS) S.seen = new Set(cur); // pool épuisé : on repart, en écartant juste l'affichage courant
   }
-  if (keep.length < 3 || reshuffle) keep = pickIdeas(pool, 3, S.seen, keep);
-  S.ideas = keep.map(x => x.id); S.ideas.forEach(id => S.seen.add(id));
+  if (keep.length < N_IDEAS) {
+    const fresh = pickIdeas(pool, N_IDEAS, S.seen, keep).slice(keep.length).map(x => x.id);
+    // une idée ajoutée aux repas est remplacée à la même place
+    const ids = prev.map(id => byId.has(id) ? id : fresh.shift()).filter(Boolean);
+    S.ideas = ids.concat(fresh);
+  } else S.ideas = keep.map(x => x.id);
+  S.ideas.forEach(id => S.seen.add(id));
   return S.ideas.map(id => S.byId.get(id));
 }
 
@@ -811,9 +828,10 @@ function homeView() {
   html += items.length
     ? `<div class="hrow">${items.map(r => `<a class="lg" href="#/r/${r.id}"><div class="ph">${photo(r)}</div><h3>${esc(rn(r))}</h3>${r.t ? `<div class="m">${r.t} min</div>` : ""}</a>`).join("")}</div>`
     : `<p class="soft">${t("nothingPlanned")}</p>`;
-  html += `</section><section class="upnext"><h2>${t("ideasTitle")}</h2>`;
+  html += `</section><section class="upnext"><div class="h2row"><h2>${t("ideasTitle")}</h2>${ideas.length > 1 ? `<button class="shuf" data-act="imore" aria-label="${esc(t("otherIdeas"))}">${icon("shuffle")}</button>` : ""}</div>`;
+  const fresh = S._ifresh; S._ifresh = false;
   html += ideas.length
-    ? `<div class="ideas">${ideas.map(r => `<div class="idea"><a class="body" href="#/r/${r.id}"><div class="ph">${photo(r)}</div><div class="tx"><h3>${esc(rn(r))}</h3><div class="m">${r.t ? `<span>${r.t} min</span>` : ""}${avatars(favBy(r.id))}</div></div></a><button class="add" data-act="iadd" data-id="${r.id}" aria-label="${esc(t("addMeal"))}">${icon("plus")}</button></div>`).join("")}</div><button class="btn ghost moreideas" data-act="imore">${t("otherIdeas")}</button>`
+    ? `<div class="hrow ideas${fresh ? " fresh" : ""}" id="ideas">${ideas.map(r => `<div class="idea"><a class="body" href="#/r/${r.id}"><div class="ph">${photo(r)}${avatars(favBy(r.id))}</div><h3>${esc(rn(r))}</h3>${r.t ? `<div class="m">${r.t} min</div>` : ""}</a><button class="add" data-act="iadd" data-id="${r.id}" aria-label="${esc(t("addMeal"))}">${icon("plus")}</button></div>`).join("")}</div>`
     : `<p class="soft">${t("askFamily")}</p>`;
   return html + `</section><div class="browse"><a class="lnk" href="#/recettes">${t("browseAll")}${icon("chev")}</a></div></div>`;
 }
@@ -1160,7 +1178,9 @@ function render(soft) {
   if (soft && document.activeElement && document.activeElement.id === "q") { updateGridOnly(); return; }
   lastHTML = html;
   app.classList.toggle("fit", S.tab === "decouvrir");
+  const ix = $("#ideas") && S.tab === "home" ? $("#ideas").scrollLeft : 0;
   app.innerHTML = html;
+  if (ix && $("#ideas")) $("#ideas").scrollLeft = ix;
   if (S.tab === "decouvrir") bindDeck();
   observeMore();
   onScroll();
@@ -1230,7 +1250,7 @@ document.addEventListener("click", e => {
       break;
     }
     case "iadd": { e.preventDefault(); if (!S.byId.has(id)) break; setMeal(id, true, DEFAULT_SERVINGS); haptic(); toast(t("mealAdded")); render(); break; }
-    case "imore": ensureIdeas(true); render(); break;
+    case "imore": { ensureIdeas(true); S._ifresh = true; haptic(); render(); const x = $("#ideas"); if (x) x.scrollLeft = 0; const b = $(".shuf"); if (b) requestAnimationFrame(() => b.classList.add("spin")); break; }
     case "bserv": { const b = inMenu(id); if (b) { setMeal(id, true, Math.max(1, Math.min(20, b.s + +el.dataset.v)), 700); render(); } break; }
     case "brm": setMeal(id, false); render(); break;
     case "check": { const k = el.dataset.k; S.checked.has(k) ? S.checked.delete(k) : S.checked.add(k); persist(); el.setAttribute("aria-pressed", S.checked.has(k)); haptic(); clearTimeout(S._ch); S._ch = setTimeout(render, 700); break; }

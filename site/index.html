@@ -242,7 +242,10 @@ img{display:block}
 .mini .ph,.lg .ph,.idea .ph{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 .mini:active .ph{transform:scale(.97);transition-delay:.09s}
 .mini h3{margin:7px 2px 0;font:600 14px/1.25 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.cnext .hrow{gap:14px}
+.car{overflow:hidden;margin:0 -20px;padding:0 20px 4px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.track{position:relative;display:flex;gap:14px;touch-action:pan-y;will-change:transform}
+.car img{-webkit-user-drag:none}
+.car.drag .ph{transform:none!important;transition:none!important}
 .lg{flex:none;width:min(230px,58vw);scroll-snap-align:start}
 .lg .ph{aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--surface2)}
 .lg .ph img{width:100%;height:100%;object-fit:cover}
@@ -255,7 +258,6 @@ img{display:block}
 .lnk{display:inline-flex;align-items:center;gap:2px;min-height:44px;font-size:15px;font-weight:600;color:var(--accent)}
 .lnk .ico{width:16px;height:16px;stroke-width:2.4}
 .soft{margin:0;color:var(--label2);font-size:16px}
-.ideas{gap:14px}
 .ideas.fresh .idea{animation:ifresh .3s ease-out both}
 @media (prefers-reduced-motion:reduce){.ideas.fresh .idea{animation:none}.shuf .ico{transition:none}}
 .ideas.fresh .idea:nth-child(2){animation-delay:.04s}.ideas.fresh .idea:nth-child(3){animation-delay:.08s}.ideas.fresh .idea:nth-child(4){animation-delay:.12s}.ideas.fresh .idea:nth-child(5){animation-delay:.16s}
@@ -784,6 +786,73 @@ function ensureIdeas(reshuffle) {
   return S.ideas.map(id => S.byId.get(id));
 }
 
+/* ---------- carrousels de l'accueil : suivi 1:1 du doigt, puis ressort lancé à la vitesse du lâcher ---------- */
+const RM = matchMedia("(prefers-reduced-motion: reduce)");
+function bindCars() {
+  S.car = S.car || {};
+  app.querySelectorAll(".car").forEach(car => {
+    const tr = car.firstElementChild, key = car.dataset.k, items = [...tr.children];
+    if (!items.length) return;
+    const W = car.clientWidth, inner = W - 40;
+    const last = items[items.length - 1], max = Math.max(0, last.offsetLeft + last.offsetWidth - inner);
+    const snaps = [...new Set(items.map(it => Math.min(it.offsetLeft, max)))];
+    const step = snaps.length > 1 ? snaps[1] - snaps[0] : inner;
+    const near = p => snaps.reduce((b, s, i) => Math.abs(s - p) < Math.abs(snaps[b] - p) ? i : b, 0);
+    let pos = snaps[Math.min(S.car[key] || 0, snaps.length - 1)], raf = 0, id = null, sx = 0, sy = 0, p0 = 0, axis = null, pts = [], moved = false;
+    const put = p => { tr.style.transform = `translate3d(${-p}px,0,0)`; };
+    const rubber = d => (1 - 1 / (d * 0.55 / W + 1)) * W; // résistance façon iOS au-delà des bords
+    const clampR = p => p < 0 ? -rubber(-p) : p > max ? max + rubber(p - max) : p;
+    put(pos);
+    const spring = (to, v) => { // v en px/s
+      cancelAnimationFrame(raf);
+      const k = 320, c = 2 * Math.sqrt(k) * (RM.matches ? 1 : 0.82);
+      let prev = performance.now();
+      const tick = now => {
+        const dt = Math.min(0.032, (now - prev) / 1000); prev = now;
+        v += (-k * (pos - to) - c * v) * dt; pos += v * dt;
+        rowScrollT = now;
+        if (Math.abs(pos - to) < 0.4 && Math.abs(v) < 8) { pos = to; put(pos); raf = 0; setTimeout(rowIdle, 300); return; }
+        put(pos); raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    tr.addEventListener("pointerdown", e => {
+      if (id !== null) return;
+      id = e.pointerId; sx = e.clientX; sy = e.clientY; axis = null; moved = false; pts = [[e.timeStamp, e.clientX]];
+      if (raf) { cancelAnimationFrame(raf); raf = 0; axis = "x"; moved = true; car.classList.add("drag"); tr.setPointerCapture(id); } // rattrapé en vol
+      p0 = pos; rowTouch = true;
+    });
+    tr.addEventListener("pointermove", e => {
+      if (e.pointerId !== id) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (!axis) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+        if (axis === "x") { moved = true; car.classList.add("drag"); tr.setPointerCapture(id); sx = e.clientX; p0 = pos; }
+      }
+      if (axis !== "x") return;
+      pos = clampR(p0 - (e.clientX - sx)); put(pos);
+      pts.push([e.timeStamp, e.clientX]); while (pts.length > 2 && e.timeStamp - pts[0][0] > 100) pts.shift();
+    });
+    const end = e => {
+      if (e.pointerId !== id) return;
+      id = null; rowTouch = false; car.classList.remove("drag");
+      if (axis !== "x") { setTimeout(rowIdle, 300); return; }
+      const a = pts[0], b = pts[pts.length - 1], dt = Math.max(16, b[0] - a[0]);
+      const v = e.type === "pointercancel" ? 0 : -(b[1] - a[1]) / dt; // px/ms, >0 = vers la droite du carrousel
+      const i0 = near(p0), dist = pos - p0;
+      let i = near(pos + v * 160);
+      if (i === i0 && (Math.abs(dist) > step * 0.12 || Math.abs(v) > 0.25)) i = i0 + Math.sign(Math.abs(v) > 0.25 ? v : dist);
+      i = Math.max(0, Math.min(snaps.length - 1, i));
+      S.car[key] = i;
+      spring(snaps[i], v * 1000);
+    };
+    tr.addEventListener("pointerup", end);
+    tr.addEventListener("pointercancel", end);
+    car.addEventListener("click", e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  });
+}
+
 /* ---------- render: shell ---------- */
 // un rendu en arrière-plan (synchro) ne doit jamais couper un geste dans un carrousel
 let rowTouch = false, rowScrollT = 0;
@@ -836,16 +905,16 @@ function homeView() {
   const liked = S.recipes.filter(r => favBy(r.id).length).length;
   const items = S.menu.map(m => S.byId.get(m.id)).filter(Boolean);
   const ideas = ensureIdeas();
-  const photo = r => r.img ? `<img src="${esc(r.img)}" alt="" decoding="async" data-l onload="this.removeAttribute('data-l')" onerror="this.remove()">` : `<div class="noimg">${esc(rn(r))}</div>`;
+  const photo = r => r.img ? `<img src="${esc(r.img)}" alt="" draggable="false" decoding="async" data-l onload="this.removeAttribute('data-l')" onerror="this.remove()">` : `<div class="noimg">${esc(rn(r))}</div>`;
   let html = `<div class="page">${head(greeting(), liked ? t("liked", liked) : "")}`;
   html += `<section class="upnext cnext"><div class="h2row"><h2>${t("cookNext")}</h2>${items.length ? `<a class="lnk" href="#/repas">${t("shopLink")}${icon("chev")}</a>` : ""}</div>`;
   html += items.length
-    ? `<div class="hrow">${items.map(r => `<a class="lg" href="#/r/${r.id}"><div class="ph">${photo(r)}</div><h3>${esc(rn(r))}</h3>${r.t ? `<div class="m">${r.t} min</div>` : ""}</a>`).join("")}</div>`
+    ? `<div class="car" data-k="next"><div class="track">${items.map(r => `<a class="lg" href="#/r/${r.id}"><div class="ph">${photo(r)}</div><h3>${esc(rn(r))}</h3>${r.t ? `<div class="m">${r.t} min</div>` : ""}</a>`).join("")}</div></div>`
     : `<p class="soft">${t("nothingPlanned")}</p>`;
   html += `</section><section class="upnext"><div class="h2row"><h2>${t("ideasTitle")}</h2>${ideas.length > 1 ? `<button class="shuf" data-act="imore" aria-label="${esc(t("otherIdeas"))}">${icon("shuffle")}</button>` : ""}</div>`;
   const fresh = S._ifresh; S._ifresh = false;
   html += ideas.length
-    ? `<div class="hrow ideas${fresh ? " fresh" : ""}" id="ideas">${ideas.map(r => `<div class="idea"><a class="body" href="#/r/${r.id}"><div class="ph">${photo(r)}${avatars(favBy(r.id))}</div><h3>${esc(rn(r))}</h3>${r.t ? `<div class="m">${r.t} min</div>` : ""}</a><button class="add" data-act="iadd" data-id="${r.id}" aria-label="${esc(t("addMeal"))}">${icon("plus")}</button></div>`).join("")}</div>`
+    ? `<div class="car" data-k="ideas"><div class="track ideas${fresh ? " fresh" : ""}" id="ideas">${ideas.map(r => `<div class="idea"><a class="body" href="#/r/${r.id}"><div class="ph">${photo(r)}${avatars(favBy(r.id))}</div><h3>${esc(rn(r))}</h3>${r.t ? `<div class="m">${r.t} min</div>` : ""}</a><button class="add" data-act="iadd" data-id="${r.id}" aria-label="${esc(t("addMeal"))}">${icon("plus")}</button></div>`).join("")}</div></div>`
     : `<p class="soft">${t("askFamily")}</p>`;
   return html + `</section><div class="browse"><a class="lnk" href="#/recettes">${t("browseAll")}${icon("chev")}</a></div></div>`;
 }
@@ -1193,9 +1262,8 @@ function render(soft) {
   if (soft && document.activeElement && document.activeElement.id === "q") { updateGridOnly(); return; }
   lastHTML = html;
   app.classList.toggle("fit", S.tab === "decouvrir");
-  const ix = $("#ideas") && S.tab === "home" ? $("#ideas").scrollLeft : 0;
   app.innerHTML = html;
-  if (ix && $("#ideas")) $("#ideas").scrollLeft = ix;
+  bindCars();
   if (S.tab === "decouvrir") bindDeck();
   observeMore();
   onScroll();
@@ -1278,7 +1346,7 @@ document.addEventListener("click", e => {
       break;
     }
     case "iadd": { e.preventDefault(); if (!S.byId.has(id)) break; setMeal(id, true, DEFAULT_SERVINGS); haptic(); toast(t("mealAdded")); render(); break; }
-    case "imore": { ensureIdeas(true); S._ifresh = true; haptic(); render(); const x = $("#ideas"); if (x) x.scrollLeft = 0; const b = $(".shuf"); if (b) requestAnimationFrame(() => b.classList.add("spin")); break; }
+    case "imore": { ensureIdeas(true); S._ifresh = true; haptic(); (S.car || (S.car = {})).ideas = 0; render(); const b = $(".shuf"); if (b) requestAnimationFrame(() => b.classList.add("spin")); break; }
     case "bserv": { const b = inMenu(id); if (b) { setMeal(id, true, Math.max(1, Math.min(20, b.s + +el.dataset.v)), 700); render(); } break; }
     case "brm": setMeal(id, false); render(); break;
     case "check": { const k = el.dataset.k; S.checked.has(k) ? S.checked.delete(k) : S.checked.add(k); persist(); el.setAttribute("aria-pressed", S.checked.has(k)); haptic(); clearTimeout(S._ch); S._ch = setTimeout(render, 700); break; }

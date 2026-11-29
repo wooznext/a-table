@@ -92,7 +92,8 @@ img{display:block}
 .tile{position:relative;display:block}
 .tile .ph{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--surface2)}
 .tile .ph img{width:100%;height:100%;object-fit:cover;transition:opacity .35s}
-.tile .ph img[data-l]{opacity:0}
+.tile .ph img[data-l],.lg .ph img[data-l],.idea .ph img[data-l]{opacity:0}
+.lg .ph img,.idea .ph img{transition:opacity .25s ease-out}
 .tile:active .ph{transform:scale(.98);transition:transform .1s}
 .tile h3{margin:9px 2px 0;font:600 16px/1.25 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile .m{margin:3px 2px 0;font-size:13px;color:var(--label2);display:flex;gap:10px}
@@ -230,20 +231,22 @@ img{display:block}
 .shophead{margin:26px 0 0;font-size:22px;font-weight:700}
 .upnext{margin-top:18px}
 .upnext h2{margin:0 0 10px;font-size:20px;font-weight:700}
-.hrow{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:0 20px 4px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 20px}
+.hrow{display:flex;gap:12px;overflow-x:auto;margin:0 -20px;padding:0 20px 4px;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding:0 20px;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.hrow::-webkit-scrollbar{display:none}
 .hrow::-webkit-scrollbar{display:none}
 .mini{flex:none;width:136px;scroll-snap-align:start}
 .mini .ph{aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--surface2);position:relative}
 .mini .ph img{width:100%;height:100%;object-fit:cover}
 .mini .ph .noimg{font-size:13px;padding:8px}
-.mini:active .ph{transform:scale(.97);transition:transform .1s}
+.mini .ph,.lg .ph,.idea .ph{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.mini:active .ph{transform:scale(.97);transition-delay:.09s}
 .mini h3{margin:7px 2px 0;font:600 14px/1.25 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cnext .hrow{gap:14px}
 .lg{flex:none;width:min(230px,58vw);scroll-snap-align:start}
 .lg .ph{aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--surface2)}
 .lg .ph img{width:100%;height:100%;object-fit:cover}
 .lg .ph .noimg{font-size:15px;padding:10px}
-.lg:active .ph{transform:scale(.97);transition:transform .1s}
+.lg:active .ph{transform:scale(.97);transition-delay:.09s}
 .lg h3{margin:9px 2px 0;font:600 17px/1.25 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .lg .m{margin:3px 2px 0;font-size:13px;color:var(--label2)}
 .upnext .h2row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px}
@@ -252,16 +255,17 @@ img{display:block}
 .lnk .ico{width:16px;height:16px;stroke-width:2.4}
 .soft{margin:0;color:var(--label2);font-size:16px}
 .ideas{gap:14px}
-.ideas.fresh .idea{animation:ifresh .38s cubic-bezier(.2,.8,.2,1) both}
+.ideas.fresh .idea{animation:ifresh .3s ease-out both}
+@media (prefers-reduced-motion:reduce){.ideas.fresh .idea{animation:none}.shuf .ico{transition:none}}
 .ideas.fresh .idea:nth-child(2){animation-delay:.04s}.ideas.fresh .idea:nth-child(3){animation-delay:.08s}.ideas.fresh .idea:nth-child(4){animation-delay:.12s}.ideas.fresh .idea:nth-child(5){animation-delay:.16s}
-@keyframes ifresh{from{opacity:0;transform:translateX(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes ifresh{from{opacity:0}to{opacity:1}}
 .idea{flex:none;width:min(250px,68vw);scroll-snap-align:start;position:relative}
 .idea .body{display:block}
 .idea .ph{aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:var(--surface2);position:relative}
 .idea .ph img{width:100%;height:100%;object-fit:cover}
 .idea .ph .noimg{font-size:15px;padding:10px}
 .idea .ph::after{content:"";position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(transparent,rgba(0,0,0,.28));pointer-events:none}
-.idea .body:active .ph{transform:scale(.98);transition:transform .1s}
+.idea .body:active .ph{transform:scale(.98);transition-delay:.09s}
 .idea .ph .avs{position:absolute;left:10px;top:10px;z-index:1}
 .idea .ph .avs .av{width:26px;height:26px;font-size:12px;box-shadow:0 0 0 2px rgba(255,255,255,.95)}
 .idea h3{margin:10px 2px 0;font:600 18px/1.25 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -780,6 +784,15 @@ function ensureIdeas(reshuffle) {
 }
 
 /* ---------- render: shell ---------- */
+// un rendu en arrière-plan (synchro) ne doit jamais couper un geste dans un carrousel
+let rowTouch = false, rowScrollT = 0;
+const rowBusy = () => rowTouch || performance.now() - rowScrollT < 250;
+const rowIdle = () => { if (!rowBusy() && S._deferred) { S._deferred = false; render(true); } };
+document.addEventListener("touchstart", e => { if (e.target.closest && e.target.closest(".hrow")) rowTouch = true; }, { passive: true, capture: true });
+document.addEventListener("touchend", () => { if (rowTouch) { rowTouch = false; setTimeout(rowIdle, 300); } }, { passive: true, capture: true });
+document.addEventListener("touchcancel", () => { rowTouch = false; setTimeout(rowIdle, 300); }, { passive: true, capture: true });
+document.addEventListener("scroll", e => { if (e.target.classList && e.target.classList.contains("hrow")) { rowScrollT = performance.now(); clearTimeout(S._rowT); S._rowT = setTimeout(rowIdle, 300); } }, { passive: true, capture: true });
+
 const app = $("#app");
 function currentTabs() { return TABS[S.mode]; }
 function renderTabs() {
@@ -822,7 +835,7 @@ function homeView() {
   const liked = S.recipes.filter(r => favBy(r.id).length).length;
   const items = S.menu.map(m => S.byId.get(m.id)).filter(Boolean);
   const ideas = ensureIdeas();
-  const photo = r => r.img ? `<img src="${esc(r.img)}" alt="" loading="lazy">` : `<div class="noimg">${esc(rn(r))}</div>`;
+  const photo = r => r.img ? `<img src="${esc(r.img)}" alt="" decoding="async" data-l onload="this.removeAttribute('data-l')" onerror="this.remove()">` : `<div class="noimg">${esc(rn(r))}</div>`;
   let html = `<div class="page">${head(greeting(), liked ? t("liked", liked) : "")}`;
   html += `<section class="upnext cnext"><div class="h2row"><h2>${t("cookNext")}</h2>${items.length ? `<a class="lnk" href="#/repas">${t("shopLink")}${icon("chev")}</a>` : ""}</div>`;
   html += items.length
@@ -1174,7 +1187,8 @@ function render(soft) {
   if (picking) { app.classList.remove("fit"); app.innerHTML = whoView(); lastHTML = ""; $("#navtitle").textContent = ""; return; }
   renderTabs();
   const html = S.tab === "decouvrir" ? decouvrirView() : S.tab === "repas" ? repasView() : S.tab === "home" ? homeView() : recettesView();
-  if (soft && S.tab === "decouvrir" && $("#deck") && html === lastHTML) return;
+  if (soft && html === lastHTML) return;
+  if (soft && rowBusy()) { S._deferred = true; return; }
   if (soft && document.activeElement && document.activeElement.id === "q") { updateGridOnly(); return; }
   lastHTML = html;
   app.classList.toggle("fit", S.tab === "decouvrir");

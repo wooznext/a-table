@@ -860,7 +860,7 @@ function bindCars() {
       id = e.pointerId; sx = e.clientX; sy = e.clientY; axis = null; moved = false; pts = [[e.timeStamp, e.clientX]];
       if (gliding) { halt(); axis = "x"; moved = true; tr.setPointerCapture(id); }
       else tr.style.transition = "none";
-      p0 = pos; rowTouch = true;
+      p0 = pos; rowTouch = true; rowTouchT = performance.now();
     });
     tr.addEventListener("pointermove", e => {
       if (e.pointerId !== id) return;
@@ -895,10 +895,15 @@ function bindCars() {
 
 /* ---------- render: shell ---------- */
 // un rendu en arrière-plan (synchro) ne doit jamais couper un geste dans un carrousel
-let rowTouch = false, rowScrollT = 0;
-const rowBusy = () => rowTouch || performance.now() - rowScrollT < 250;
-const rowIdle = () => { if (!rowBusy() && S._deferred) { S._deferred = false; render(true); } };
-document.addEventListener("touchstart", e => { if (e.target.closest && e.target.closest(".hrow")) rowTouch = true; }, { passive: true, capture: true });
+// rowScrollT démarre très bas : sinon les rendus des 250 premières ms (traduction, synchro rapides) restaient bloqués
+let rowTouch = false, rowTouchT = 0, rowScrollT = -1e9;
+const rowBusy = () => (rowTouch && performance.now() - rowTouchT < 4000) || performance.now() - rowScrollT < 250;
+const rowIdle = () => {
+  if (!S._deferred) return;
+  if (rowBusy()) { clearTimeout(S._defT); S._defT = setTimeout(rowIdle, 300); return; }
+  S._deferred = false; render(true);
+};
+document.addEventListener("touchstart", e => { if (e.target.closest && e.target.closest(".hrow")) { rowTouch = true; rowTouchT = performance.now(); } }, { passive: true, capture: true });
 document.addEventListener("touchend", () => { if (rowTouch) { rowTouch = false; setTimeout(rowIdle, 300); } }, { passive: true, capture: true });
 document.addEventListener("touchcancel", () => { rowTouch = false; setTimeout(rowIdle, 300); }, { passive: true, capture: true });
 document.addEventListener("scroll", e => { if (e.target.classList && e.target.classList.contains("hrow")) { rowScrollT = performance.now(); clearTimeout(S._rowT); S._rowT = setTimeout(rowIdle, 300); } }, { passive: true, capture: true });
@@ -1277,7 +1282,7 @@ function render(soft) {
   renderTabs();
   const html = S.tab === "decouvrir" ? decouvrirView() : S.tab === "repas" ? repasView() : S.tab === "home" ? homeView() : recettesView();
   if (soft && html === lastHTML) return;
-  if (soft && rowBusy()) { S._deferred = true; return; }
+  if (soft && rowBusy()) { S._deferred = true; clearTimeout(S._defT); S._defT = setTimeout(rowIdle, 300); return; }
   if (soft && document.activeElement && document.activeElement.id === "q") { updateGridOnly(); return; }
   lastHTML = html;
   app.classList.toggle("fit", S.tab === "decouvrir");

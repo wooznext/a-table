@@ -1,5 +1,5 @@
 // À table — cache hors ligne (app + recettes + photos)
-const V = "atable-v20";
+const V = "atable-v21";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {

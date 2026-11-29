@@ -426,7 +426,7 @@ const T = {
     search: "Rechercher", searchPh: "Recette, ingrédient…", clear: "Effacer",
     segFav: "Mes favoris", segFam: "Famille", segAll: "Toutes", segNo: "Écartées",
     noFav: "Pas encore de favoris", sortRecipes: "Trier des recettes", noDiscarded: "Aucune recette écartée", noResult: "Aucun résultat", resetFilters: "Effacer les filtres",
-    c_all: "Tout", c_plat: "Plats", c_entree: "Entrées", c_dessert: "Desserts", c_soupe: "Soupes", c_rapide: "Rapide",
+    c_all: "Tout", c_plat: "Plats", c_entree: "Entrées", c_dessert: "Desserts", c_soupe: "Soupes", c_rapide: "Rapide", c_kids: "Les enfants aiment", c_th: "Thermomix",
     greet: (p, n) => ({ m: "Bonjour", a: "Bon après-midi", e: "Bonsoir", n: "Bonne nuit" }[p]) + " " + n,
     liked: n => `${n} recette${n > 1 ? "s" : ""} aimée${n > 1 ? "s" : ""} par la famille`,
     and: " et ", like: n => n > 1 ? "aiment" : "aime", likeAlso: n => n > 1 ? "aiment aussi" : "aime aussi",
@@ -450,7 +450,7 @@ const T = {
     search: "Search", searchPh: "Recipe, ingredient…", clear: "Clear",
     segFav: "My favorites", segFam: "Family", segAll: "All", segNo: "Passed",
     noFav: "No favorites yet", sortRecipes: "Sort recipes", noDiscarded: "No passed recipes", noResult: "No results", resetFilters: "Clear filters",
-    c_all: "All", c_plat: "Mains", c_entree: "Starters", c_dessert: "Desserts", c_soupe: "Soups", c_rapide: "Quick",
+    c_all: "All", c_plat: "Mains", c_entree: "Starters", c_dessert: "Desserts", c_soupe: "Soups", c_rapide: "Quick", c_kids: "Kids love", c_th: "Thermomix",
     greet: (p, n) => ({ m: "Magandang umaga", a: "Magandang hapon", e: "Magandang gabi", n: "Magandang gabi" }[p]) + ", " + n,
     liked: n => `${n} recipe${n > 1 ? "s" : ""} liked by the family`,
     and: " and ", like: n => n > 1 ? "like" : "likes", likeAlso: n => n > 1 ? "also like" : "also likes",
@@ -766,12 +766,15 @@ function shoppingList() {
 /* ---------- filters ---------- */
 const CATS = [
   ["all", "c_all", () => true],
+  ["kids", "c_kids", r => favBy(r.id).some(n => KIDS.includes(n))],
   ["plat", "c_plat", r => r.c === "Plat principal"],
   ["entree", "c_entree", r => r.c === "Entrée" || r.c === "Salade" || r.c === "Apéritif"],
   ["dessert", "c_dessert", r => r.c === "Dessert"],
   ["soupe", "c_soupe", r => r.c === "Soupe"],
-  ["rapide", "c_rapide", r => r.t && r.t <= 20]
+  ["rapide", "c_rapide", r => r.t && r.t <= 30],
+  ["th", "c_th", r => !!r.th]
 ];
+const KIDS = ["Antoine", "Lucas"];
 function filtered(base) {
   const q = norm(S.q).trim().split(/\s+/).filter(Boolean);
   const cat = CATS.find(c => c[0] === S.cat) || CATS[0];
@@ -933,8 +936,10 @@ function upNext() {
 function searchBar() {
   return `<label class="search ${S.q ? "has" : ""}">${icon("search")}<span class="sr">${t("search")}</span><input id="q" type="search" placeholder="${t("searchPh")}" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search"><button class="clear" data-act="clearq" aria-label="${t("clear")}">${icon("xc")}</button></label>`;
 }
-function chips() {
-  return `<div class="chips" role="toolbar">${CATS.map(c => `<button class="chip" data-act="cat" data-v="${c[0]}" aria-pressed="${S.cat === c[0]}">${t(c[1])}</button>`).join("")}</div>`;
+// on masque les filtres qui ne donneraient rien sur la liste courante (sauf le filtre actif)
+function chips(base) {
+  const cats = CATS.filter(c => c[0] === "all" || c[0] === S.cat || base.some(c[2]));
+  return `<div class="chips" role="toolbar">${cats.map(c => `<button class="chip" data-act="cat" data-v="${c[0]}" aria-pressed="${S.cat === c[0]}">${t(c[1])}</button>`).join("")}</div>`;
 }
 
 /* ---------- render: accueil (nounou) ---------- */
@@ -974,7 +979,7 @@ function recettesView() {
   const shown = list.slice(0, S.limit);
   let html = `<div class="page">${head(title, sub)}${S.mode === "nounou" ? "" : upNext()}`;
   if (S.mode === "famille") html += `<div class="seg" role="toolbar">${[["fav", t("segFav")], ["fam", t("segFam")], ["all", t("segAll")], ["no", t("segNo")]].map(s => `<button data-act="seg" data-v="${s[0]}" aria-pressed="${S.seg === s[0]}">${s[1]}</button>`).join("")}</div>`;
-  if (base.length > 8 || S.q || S.cat !== "all") html += searchBar() + chips();
+  if (base.length > 8 || S.q || S.cat !== "all") html += searchBar() + chips(base);
   if (!base.length) {
     html += S.mode === "nounou"
       ? `<div class="empty">${icon("heart")}<div class="big">${t("noFav")}</div></div>`

@@ -314,7 +314,24 @@ img{display:block}
 .whobtn:active{transform:scale(.96)}
 .whobtn.wide{grid-column:1/-1;flex-direction:row;justify-content:center;gap:16px;padding:18px 12px}
 .whobtn.wide .av{width:56px;height:56px;font-size:24px}
-.picker .hint{margin:26px 8px 0;font-size:14px;line-height:1.4;color:var(--label2);text-align:center}
+.hello{position:fixed;inset:0;z-index:25;background:#17130f;color:#fff;overflow:hidden}
+.hello .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 58%;opacity:0;transform:scale(1.07);transition:opacity 1s ease-out,transform 16s cubic-bezier(.15,.6,.2,1)}
+.hello .bg.on{opacity:1;transform:scale(1)}
+.hello .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,6,.62) 0%,rgba(10,8,6,.18) 26%,rgba(10,8,6,0) 42%,rgba(10,8,6,.3) 60%,rgba(10,8,6,.86) 100%)}
+.hello .top{position:absolute;left:24px;right:20px;top:calc(var(--st) + 30px);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hello h1{margin:0;font:500 clamp(44px,13vw,64px)/.95 var(--serif);letter-spacing:-.015em;text-shadow:0 2px 24px rgba(0,0,0,.25)}
+.hello .greet{margin:10px 0 0 2px;font-size:17px;color:rgba(255,255,255,.82)}
+.hello .langchip{margin-top:6px;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:rgba(255,255,255,.65)}
+.hello .langchip button{color:rgba(255,255,255,.6)}.hello .langchip button[aria-pressed="true"]{color:#fff}
+.hello .who{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 40px);padding:0 12px}
+.hello .q{margin:0 0 20px;text-align:center;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.hello .row{display:flex;justify-content:center;gap:clamp(4px,2vw,18px);max-width:460px;margin:0 auto}
+.hello .p{flex:1 1 0;min-width:0;max-width:84px;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:44px;color:#fff;font-size:clamp(11.5px,3.5vw,14px);letter-spacing:-.01em;font-weight:600;text-shadow:0 1px 10px rgba(0,0,0,.45);opacity:0;transform:translateY(12px);animation:helloIn .7s cubic-bezier(.2,.8,.2,1) forwards}
+.hello .p:nth-child(1){animation-delay:.18s}.hello .p:nth-child(2){animation-delay:.24s}.hello .p:nth-child(3){animation-delay:.3s}.hello .p:nth-child(4){animation-delay:.36s}.hello .p:nth-child(5){animation-delay:.42s}
+.hello .p .av{width:clamp(50px,15vw,72px);height:clamp(50px,15vw,72px);font-size:clamp(20px,6vw,28px);font-weight:600;box-shadow:0 0 0 2px rgba(255,255,255,.3),0 10px 28px rgba(0,0,0,.4);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.hello .p:active .av{transform:scale(.92)}
+@keyframes helloIn{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.hello .bg{transform:none;transition:opacity .4s}.hello .p{animation:none;opacity:1;transform:none}}
 .whobtn .av{width:76px;height:76px;font-size:32px;font-weight:600}
 .linkbtn{display:block;margin:26px auto 0;color:var(--accent);font-weight:500;font-size:16px;padding:8px}
 .sheet .who{display:flex;align-items:center;gap:12px;width:100%;height:56px;padding:0 18px 0 14px;font-size:17px;color:var(--label);border-top:.5px solid var(--sep);text-align:left}
@@ -424,7 +441,7 @@ const T = {
     viewOn: s => `Voir sur ${s}`, theSite: "le site", inMeals: "Dans les repas", addMeal: "Ajouter aux repas",
     favAdded: "Ajouté aux favoris", favRemoved: "Retiré des favoris", mealAdded: "Ajouté aux repas", mealRemoved: "Retiré des repas", copied: "Liste copiée", confirmClear: "Tout effacer ? Les repas et la liste de courses seront vidés.",
     whoUses: "Qui utilise l'application ?", installHint: "Pour l'ouvrir en plein écran : Partager, puis « Sur l'écran d'accueil ».", cancel: "Annuler", language: "Langue",
-    whoAreYou: "Qui est là ?", pickSub: "Choisis ton profil. Pour avoir ton icône : Partager, puis « Sur l'écran d'accueil » une fois sur ta page.", switchProfile: "Changer de profil", whoSub: n => `Chacun a ses favoris. ${n} voit ceux de toute la famille.`, iAm: n => `Je suis ${n}`,
+    whoAreYou: "Qui est là ?", gMorning: "Bonjour", gAfternoon: "Bon après-midi", gEvening: "Bonsoir", pickSub: "Choisis ton profil. Pour avoir ton icône : Partager, puis « Sur l'écran d'accueil » une fois sur ta page.", switchProfile: "Changer de profil", whoSub: n => `Chacun a ses favoris. ${n} voit ceux de toute la famille.`, iAm: n => `Je suis ${n}`,
     loadFail: "Impossible de charger les recettes", retry: "Réessayer", langLabel: "Langue / Language"
   },
   en: {
@@ -448,7 +465,7 @@ const T = {
     viewOn: s => `View on ${s}`, theSite: "the site", inMeals: "In meals", addMeal: "Add to meals",
     favAdded: "Added to favorites", favRemoved: "Removed from favorites", mealAdded: "Added to meals", mealRemoved: "Removed from meals", copied: "List copied", confirmClear: "Clear all? The meals and the shopping list will be emptied.",
     whoUses: "Who is using the app?", installHint: "To open it full screen: tap Share, then \"Add to Home Screen\".", cancel: "Cancel", language: "Language",
-    whoAreYou: "Who's there?", pickSub: "Pick your profile. For your own icon: tap Share, then \"Add to Home Screen\" once on your page.", switchProfile: "Switch profile", whoSub: n => `Everyone has their own favorites. ${n} sees the whole family's.`, iAm: n => `I am ${n}`,
+    whoAreYou: "Who's there?", gMorning: "Good morning", gAfternoon: "Good afternoon", gEvening: "Good evening", pickSub: "Pick your profile. For your own icon: tap Share, then \"Add to Home Screen\" once on your page.", switchProfile: "Switch profile", whoSub: n => `Everyone has their own favorites. ${n} sees the whole family's.`, iAm: n => `I am ${n}`,
     loadFail: "Could not load the recipes", retry: "Try again", langLabel: "Langue / Language"
   }
 };
@@ -466,10 +483,10 @@ const cat = c => (isEn() && V_CAT[c]) || c;
 
 /* ---------- state ---------- */
 const MEMBERS = [
-  { n: "Romain", c: "#0A84FF" }, { n: "Elen", c: "#FF375F" },
-  { n: "Antoine", c: "#FF9F0A" }, { n: "Lucas", c: "#30B158" }
+  { n: "Romain", c: "#4F7FB3" }, { n: "Elen", c: "#BF6175" },
+  { n: "Antoine", c: "#B9823C" }, { n: "Lucas", c: "#5F9270" }
 ];
-const NANNY = { n: "Charmaine", c: "#5E5CE6" };
+const NANNY = { n: "Charmaine", c: "#7A6FB8" };
 const MCOL = Object.fromEntries(MEMBERS.map(m => [m.n, m.c]).concat([[NANNY.n, NANNY.c]]));
 const params = new URLSearchParams(location.search);
 // une adresse par profil : /a-table/charmaine/, /a-table/elen/… ; /a-table/ = « Qui est là ? »
@@ -1214,11 +1231,21 @@ function toast(msg, ic = "check") {
   const t = $("#toast"); t.classList.remove("top"); t.innerHTML = icon(ic) + esc(msg); t.classList.add("on");
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1800);
 }
+const HERO = ["photo-1649400454485-b8ad827f929d", "photo-1623428186429-e76984bf48ad", "photo-1761315631655-3adcc998d6a6", "photo-1731570225640-7ddad4231679", "photo-1631241545137-530835fd5df0"]; // photos sombres et calmes : le titre et les profils restent lisibles
 function pickerView() {
   $("#navtitle").textContent = "";
-  return `<div class="page picker"><div class="head"><div><h1>${esc(t("whoAreYou"))}</h1><p class="sub">${esc(t("pickSub"))}</p>${langChip()}</div></div>
-    <div class="whogrid">${PROFILES.slice(1).concat(PROFILES[0]).map(p => `<a class="whobtn${p.s === "charmaine" ? " wide" : ""}" href="${p.s}/">${avatar(p.n)}${esc(p.n)}</a>`).join("")}</div>
-    </div>`;
+  const w = Math.min(1600, Math.round(Math.max(innerWidth, innerHeight * 0.6) * (devicePixelRatio || 1)));
+  const h = Math.round(w * Math.max(1.2, innerHeight / Math.max(1, innerWidth)));
+  S._hero = S._hero || HERO[Math.floor(Math.random() * HERO.length)];
+  const hr = new Date().getHours(), g = t(hr >= 5 && hr < 12 ? "gMorning" : hr < 18 && hr >= 12 ? "gAfternoon" : "gEvening");
+  return `<div class="hello">
+    <img class="bg" alt="" src="https://images.unsplash.com/${S._hero}?w=${w}&h=${h}&fit=crop&q=72&auto=format" onload="this.classList.add('on')" onerror="this.remove()">
+    <div class="veil"></div>
+    <div class="top"><div><h1>À table</h1><p class="greet">${esc(g)}</p></div>${langChip()}</div>
+    <div class="who"><p class="q">${esc(t("whoAreYou"))}</p>
+      <div class="row">${PROFILES.slice(1).concat(PROFILES[0]).map(p => `<a class="p" href="${p.s}/">${avatar(p.n)}<span>${esc(p.n)}</span></a>`).join("")}</div>
+    </div>
+  </div>`;
 }
 
 /* ---------- router ---------- */

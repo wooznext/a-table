@@ -36,7 +36,8 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--label);font:17px/1.35 var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+body{margin:0;background:var(--bg);color:var(--label);font:17px/1.35 var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body:has(#app.fit){overscroll-behavior-y:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 a{color:inherit;text-decoration:none}
 img{display:block}
@@ -89,7 +90,7 @@ img{display:block}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;margin:20px 0 8px}
 @media (min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.tile{position:relative;display:block}
+.tile{position:relative;display:block;content-visibility:auto;contain-intrinsic-size:auto 230px}
 .tile .ph{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--surface2)}
 .tile .ph img{width:100%;height:100%;object-fit:cover;transition:opacity .35s}
 .tile .ph img[data-l],.lg .ph img[data-l],.idea .ph img[data-l]{opacity:0}
@@ -98,7 +99,7 @@ img{display:block}
 .tile h3{margin:9px 2px 0;font:600 16px/1.25 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile .m{margin:3px 2px 0;font-size:13px;color:var(--label2);display:flex;gap:10px}
 .tile .heart{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;
-  background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  background:rgba(0,0,0,.38)}
 .tile .heart .ico{width:19px;height:19px}
 .tile .heart[aria-pressed="true"]{color:var(--heart);background:rgba(255,255,255,.92)}
 .noimg{position:absolute;inset:0;display:flex;align-items:flex-end;padding:12px;font:600 15px/1.2 var(--serif);color:var(--label2);
@@ -1214,10 +1215,23 @@ let io;
 function observeMore() {
   if (io) io.disconnect();
   const m = $("#more"); if (!m) return;
-  io = new IntersectionObserver(es => { if (es[0].isIntersecting) { S.limit += 60; render(); } }, { rootMargin: "800px" });
+  io = new IntersectionObserver(es => { if (es[0].isIntersecting) appendMore(); }, { rootMargin: "800px" });
   io.observe(m);
 }
-function onScroll() { $("#navbar").classList.toggle("on", window.scrollY > 40); }
+function appendMore() {
+  const g = app.querySelector(".grid");
+  S.limit += 60;
+  if (!g) return render();
+  const n = g.children.length, html = recettesView(), tmp = document.createElement("div");
+  tmp.innerHTML = html;
+  const ng = tmp.querySelector(".grid"); if (!ng) return render();
+  const frag = document.createDocumentFragment(); [...ng.children].slice(n).forEach(c => frag.append(c));
+  g.append(frag); lastHTML = html;
+  if (!tmp.querySelector("#more")) { const m = $("#more"); if (m) m.remove(); }
+  observeMore();
+}
+var navOn = false;
+function onScroll() { const on = window.scrollY > 40; if (on !== navOn) { navOn = on; $("#navbar").classList.toggle("on", on); } }
 window.addEventListener("scroll", onScroll, { passive: true });
 
 /* ---------- events ---------- */

@@ -312,6 +312,9 @@ img{display:block}
 .whogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:28px 0 0}
 .whobtn{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 12px 22px;border-radius:22px;background:var(--surface);font-size:17px;font-weight:600;transition:transform .15s var(--ease)}
 .whobtn:active{transform:scale(.96)}
+.whobtn.wide{grid-column:1/-1;flex-direction:row;justify-content:center;gap:16px;padding:18px 12px}
+.whobtn.wide .av{width:56px;height:56px;font-size:24px}
+.picker .hint{margin:26px 8px 0;font-size:14px;line-height:1.4;color:var(--label2);text-align:center}
 .whobtn .av{width:76px;height:76px;font-size:32px;font-weight:600}
 .linkbtn{display:block;margin:26px auto 0;color:var(--accent);font-weight:500;font-size:16px;padding:8px}
 .sheet .who{display:flex;align-items:center;gap:12px;width:100%;height:56px;padding:0 18px 0 14px;font-size:17px;color:var(--label);border-top:.5px solid var(--sep);text-align:left}
@@ -421,7 +424,7 @@ const T = {
     viewOn: s => `Voir sur ${s}`, theSite: "le site", inMeals: "Dans les repas", addMeal: "Ajouter aux repas",
     favAdded: "Ajouté aux favoris", favRemoved: "Retiré des favoris", mealAdded: "Ajouté aux repas", mealRemoved: "Retiré des repas", copied: "Liste copiée", confirmClear: "Tout effacer ? Les repas et la liste de courses seront vidés.",
     whoUses: "Qui utilise l'application ?", installHint: "Pour l'ouvrir en plein écran : Partager, puis « Sur l'écran d'accueil ».", cancel: "Annuler", language: "Langue",
-    whoAreYou: "Qui es-tu ?", whoSub: n => `Chacun a ses favoris. ${n} voit ceux de toute la famille.`, iAm: n => `Je suis ${n}`,
+    whoAreYou: "Qui est là ?", pickSub: "Choisis ton profil. Pour avoir ton icône : Partager, puis « Sur l'écran d'accueil » une fois sur ta page.", switchProfile: "Changer de profil", whoSub: n => `Chacun a ses favoris. ${n} voit ceux de toute la famille.`, iAm: n => `Je suis ${n}`,
     loadFail: "Impossible de charger les recettes", retry: "Réessayer", langLabel: "Langue / Language"
   },
   en: {
@@ -445,7 +448,7 @@ const T = {
     viewOn: s => `View on ${s}`, theSite: "the site", inMeals: "In meals", addMeal: "Add to meals",
     favAdded: "Added to favorites", favRemoved: "Removed from favorites", mealAdded: "Added to meals", mealRemoved: "Removed from meals", copied: "List copied", confirmClear: "Clear all? The meals and the shopping list will be emptied.",
     whoUses: "Who is using the app?", installHint: "To open it full screen: tap Share, then \"Add to Home Screen\".", cancel: "Cancel", language: "Language",
-    whoAreYou: "Who are you?", whoSub: n => `Everyone has their own favorites. ${n} sees the whole family's.`, iAm: n => `I am ${n}`,
+    whoAreYou: "Who's there?", pickSub: "Pick your profile. For your own icon: tap Share, then \"Add to Home Screen\" once on your page.", switchProfile: "Switch profile", whoSub: n => `Everyone has their own favorites. ${n} sees the whole family's.`, iAm: n => `I am ${n}`,
     loadFail: "Could not load the recipes", retry: "Try again", langLabel: "Langue / Language"
   }
 };
@@ -469,13 +472,26 @@ const MEMBERS = [
 const NANNY = { n: "Charmaine", c: "#5E5CE6" };
 const MCOL = Object.fromEntries(MEMBERS.map(m => [m.n, m.c]).concat([[NANNY.n, NANNY.c]]));
 const params = new URLSearchParams(location.search);
-if (params.get("mode") === "famille" || params.get("mode") === "nounou") store.set("mode", params.get("mode"));
-const quiParam = MEMBERS.find(m => norm(m.n) === norm(params.get("qui") || ""));
-if (quiParam) { store.set("mode", "famille"); store.set("who", quiParam.n); }
-if (params.has("qui") || params.has("mode")) { try { history.replaceState(history.state, "", location.pathname + location.hash); } catch (e) {} }
+// une adresse par profil : /a-table/charmaine/, /a-table/elen/… ; /a-table/ = « Qui est là ? »
+const PROFILES = [{ s: "charmaine", n: NANNY.n }].concat(MEMBERS.map(m => ({ s: norm(m.n), n: m.n })));
+const PROFILE = (seg => PROFILES.find(p => p.s === seg) || null)((location.pathname.split("/").filter(x => x && x !== "index.html").pop() || "").toLowerCase());
+const ROOT = PROFILE ? "../" : "./";
+const findP = v => v ? PROFILES.find(p => p.s === norm(v)) || null : null;
+const legacyQui = findP(params.get("qui"));       // anciens liens ?qui=elen
+const wantPick = params.has("choisir");
+if (params.has("qui") || params.has("mode") || wantPick) { try { history.replaceState(history.state, "", location.pathname + location.hash); } catch (e) {} }
+let REDIRECT = null;
+if (legacyQui && legacyQui !== PROFILE) REDIRECT = ROOT + legacyQui.s + "/";
+else if (!PROFILE && !wantPick) {
+  // accueil : on file vers le dernier profil utilisé sur ce téléphone (les icônes déjà installées continuent de marcher)
+  const last = findP(store.get("profil", "")) || (store.get("mode", "") === "nounou" ? PROFILES[0] : store.get("mode", "") === "famille" ? findP(store.get("who", "")) : null);
+  if (last) REDIRECT = last.s + "/" + location.hash;
+}
+if (REDIRECT) location.replace(REDIRECT);
+if (PROFILE) store.set("profil", PROFILE.s);
 const S = {
-  mode: store.get("mode", "nounou"),
-  who: MEMBERS.some(m => m.n === store.get("who", "")) ? store.get("who", "") : null,
+  mode: PROFILE && PROFILE.s !== "charmaine" ? "famille" : "nounou",
+  who: PROFILE && PROFILE.s !== "charmaine" ? PROFILE.n : null,
   recipes: [], byId: new Map(),
   by: store.get("by", null),                // id -> {f:[prénoms], n:[prénoms]}
   pending: store.get("pending2", {}),       // "id|who" -> {fav,no,t}
@@ -490,8 +506,9 @@ const S = {
   tab: null, q: "", cat: "all", seg: "fav", limit: 60,
   deckOrder: null, ideas: null, seen: new Set(), lang: "fr"
 };
-const defLang = () => S.mode === "nounou" ? "en" : "fr";
-const savedLang = () => { const l = store.get("lang", null); return l === "fr" || l === "en" ? l : null; };
+const LANGK = "lang." + (PROFILE ? PROFILE.s : "accueil");
+const defLang = () => PROFILE ? (S.mode === "nounou" ? "en" : "fr") : (/^fr/i.test(navigator.language || "fr") ? "fr" : "en");
+const savedLang = () => { let l = store.get(LANGK, null); if (l == null && PROFILE && PROFILE.s === "charmaine") l = store.get("lang", null); return l === "fr" || l === "en" ? l : null; };
 S.lang = savedLang() || defLang();
 let EN = null, enP = null; // traductions anglaises, chargées à la demande
 function applyLang() { document.documentElement.lang = S.lang; $("#tabbar").setAttribute("aria-label", t("sections")); }
@@ -508,7 +525,7 @@ function persist() {
 
 /* ---------- data ---------- */
 async function loadData() {
-  const r = await fetch("data/recettes.json");
+  const r = await fetch(ROOT + "data/recettes.json");
   const d = await r.json();
   S.recipes = d.recettes;
   S.byId = new Map(S.recipes.map(x => [x.id, x]));
@@ -523,7 +540,7 @@ const ingName = (r, i, k) => { const e = E(r); return e && e.i && e.i[k] ? strip
 function buildEnKeys() { if (!EN) return; for (const x of S.recipes) { const e = EN[x.id]; x._ke = e ? norm((e.n || "") + " " + (e.i || []).join(" ")) : ""; } }
 function loadEN() {
   if (EN || enP) return enP;
-  return enP = fetch("data/recettes.en.json").then(r => r.json()).then(d => { EN = d.r || {}; buildEnKeys(); refreshLang(true); }).catch(() => { enP = null; });
+  return enP = fetch(ROOT + "data/recettes.en.json").then(r => r.json()).then(d => { EN = d.r || {}; buildEnKeys(); refreshLang(true); }).catch(() => { enP = null; });
 }
 function refreshDetail() {
   if (!detailId) return; const r = S.byId.get(detailId); if (!r) return;
@@ -532,7 +549,7 @@ function refreshDetail() {
 function refreshLang(soft) { applyLang(); if (S.recipes.length) { render(soft); refreshDetail(); } }
 function setLang(l) {
   if (l !== "fr" && l !== "en") return;
-  S.lang = l; store.set("lang", l); applyLang();
+  S.lang = l; store.set(LANGK, l); applyLang();
   if (l === "en") loadEN();
   refreshLang();
 }
@@ -877,8 +894,8 @@ const langChip = () => `<span class="langchip" role="group" aria-label="${t("lan
 function head(title, sub, withMode = true) {
   $("#navtitle").textContent = title;
   const btn = S.mode === "famille" && S.who
-    ? `<button class="roundbtn me" style="--c:${MCOL[S.who]}" data-act="mode" aria-label="${esc(t("profile", S.who))}">${esc(S.who[0])}</button>`
-    : `<button class="roundbtn me" style="--c:${NANNY.c}" data-act="mode" aria-label="${esc(t("profile", NANNY.n))}">${NANNY.n[0]}</button>`;
+    ? `<button class="roundbtn me" style="--c:${MCOL[S.who]}" data-act="mode" aria-label="${esc(t("switchProfile"))}">${esc(S.who[0])}</button>`
+    : `<button class="roundbtn me" style="--c:${NANNY.c}" data-act="mode" aria-label="${esc(t("switchProfile"))}">${NANNY.n[0]}</button>`;
   return `<div class="head"><div><h1>${esc(title)}</h1>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}${S.mode === "nounou" && withMode ? langChip() : ""}</div>${withMode ? btn : ""}</div>`;
 }
 function tile(r) {
@@ -1197,47 +1214,11 @@ function toast(msg, ic = "check") {
   const t = $("#toast"); t.classList.remove("top"); t.innerHTML = icon(ic) + esc(msg); t.classList.add("on");
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1800);
 }
-function modeSheet() {
-  const scrim = document.createElement("div"); scrim.className = "scrim";
-  const sh = document.createElement("div"); sh.className = "sheet"; sh.setAttribute("role", "dialog");
-  const cur = S.mode === "nounou" ? "nounou" : S.who;
-  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-  const fill = () => {
-    sh.innerHTML = `<div class="grp"><div class="ttl">${esc(t("whoUses"))}</div>
-    ${MEMBERS.map(m => `<button class="who" data-m="${m.n}">${avatar(m.n)}<span class="nm">${m.n}</span>${cur === m.n ? icon("check", "ck") : ""}</button>`).join("")}
-    <button class="who" data-m="nounou">${avatar(NANNY.n)}<span class="nm">${NANNY.n}</span>${cur === "nounou" ? icon("check", "ck") : ""}</button>
-    <div class="langrow"><span>${esc(t("language"))}</span><div class="seg" role="group">${["fr", "en"].map(l => `<button data-lang="${l}" aria-pressed="${S.lang === l}">${l.toUpperCase()}</button>`).join("")}</div></div>
-    ${standalone ? "" : `<div class="hint">${esc(t("installHint"))}</div>`}</div>
-    <div class="grp"><button class="opt cancel" data-m="">${esc(t("cancel"))}</button></div>`;
-  };
-  fill();
-  document.body.append(scrim, sh);
-  requestAnimationFrame(() => { scrim.classList.add("on"); sh.classList.add("on"); });
-  const close = () => { scrim.classList.remove("on"); sh.classList.remove("on"); setTimeout(() => { scrim.remove(); sh.remove(); }, 400); };
-  scrim.onclick = close;
-  sh.onclick = e => {
-    const lg = e.target.closest("[data-lang]"); if (lg) { setLang(lg.dataset.lang); fill(); return; }
-    const b = e.target.closest("[data-m]"); if (!b) return;
-    if (b.dataset.m && b.dataset.m !== cur) setProfile(b.dataset.m);
-    close();
-  };
-}
-
-function setProfile(m) {
-  if (m === "nounou") S.mode = "nounou";
-  else { S.mode = "famille"; S.who = m; }
-  store.set("mode", S.mode); persist();
-  S.lang = savedLang() || defLang(); applyLang(); if (isEn()) loadEN();
-  S.seg = "fav"; S.cat = "all"; S.q = ""; S.history = []; S.limit = 60;
-  S.tab = null;
-  location.hash = "#/" + currentTabs()[0].id;
-  route();
-  window.scrollTo(0, 0);
-}
-function whoView() {
-  return `<div class="page"><div class="head"><div><h1>${t("whoAreYou")}</h1><p class="sub">${esc(t("whoSub", NANNY.n))}</p>${langChip()}</div></div>
-    <div class="whogrid">${MEMBERS.map(m => `<button class="whobtn" data-act="pick" data-v="${m.n}">${avatar(m.n)}${m.n}</button>`).join("")}</div>
-    <button class="linkbtn" data-act="pick" data-v="nounou">${esc(t("iAm", NANNY.n))}</button></div>`;
+function pickerView() {
+  $("#navtitle").textContent = "";
+  return `<div class="page picker"><div class="head"><div><h1>${esc(t("whoAreYou"))}</h1><p class="sub">${esc(t("pickSub"))}</p>${langChip()}</div></div>
+    <div class="whogrid">${PROFILES.slice(1).concat(PROFILES[0]).map(p => `<a class="whobtn${p.s === "charmaine" ? " wide" : ""}" href="${p.s}/">${avatar(p.n)}${esc(p.n)}</a>`).join("")}</div>
+    </div>`;
 }
 
 /* ---------- router ---------- */
@@ -1259,9 +1240,8 @@ let lastHTML = "";
 function render(soft) {
   if (!S.recipes.length) return;
   if (soft && S.dragging) return;
-  const picking = S.mode === "famille" && !S.who;
-  $("#tabbar").hidden = picking;
-  if (picking) { app.classList.remove("fit"); app.innerHTML = whoView(); lastHTML = ""; $("#navtitle").textContent = ""; return; }
+  $("#tabbar").hidden = !PROFILE;
+  if (!PROFILE) { app.classList.remove("fit"); app.innerHTML = pickerView(); lastHTML = ""; return; }
   renderTabs();
   const html = S.tab === "decouvrir" ? decouvrirView() : S.tab === "repas" ? repasView() : S.tab === "home" ? homeView() : recettesView();
   if (soft && html === lastHTML) return;
@@ -1318,9 +1298,8 @@ document.addEventListener("click", e => {
   const act = el.dataset.act, id = el.dataset.id;
   if (["fav", "dfav"].includes(act)) e.preventDefault();
   switch (act) {
-    case "mode": modeSheet(); break;
+    case "mode": location.href = ROOT + "?choisir"; break;
     case "lang": setLang(el.dataset.v); break;
-    case "pick": setProfile(el.dataset.v); break;
     case "cat": S.cat = el.dataset.v; S.limit = 60; render(); break;
     case "seg": S.seg = el.dataset.v; S.limit = 60; render(); window.scrollTo(0, 0); break;
     case "clearq": e.preventDefault(); S.q = ""; render(); break;
@@ -1371,13 +1350,15 @@ window.addEventListener("online", () => { flushOutbox(); flushMeals(); });
 /* ---------- boot ---------- */
 (async function boot() {
   applyLang();
+  if (REDIRECT) return;
+  if (!PROFILE) { S.recipes = [{}]; render(); return; } // « Qui est là ? » : pas besoin des recettes
   try { await loadData(); }
   catch (e) { app.innerHTML = `<div class="empty">${icon("x")}<div class="big">${t("loadFail")}</div><button class="btn" onclick="location.reload()">${t("retry")}</button></div>`; return; }
   route();
   migrateBasket(); render(true);
   syncState(); flushOutbox(); flushMeals();
   setInterval(() => { if (document.visibilityState === "visible" && !detailId && S.tab !== "decouvrir") syncState(); }, 60000);
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register(ROOT + "sw.js", { scope: ROOT }).catch(() => {});
 })();
 </script>
 </body>

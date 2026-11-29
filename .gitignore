@@ -2,3 +2,8 @@
 site/data/
 .DS_Store
 __pycache__/
+site/charmaine/
+site/romain/
+site/elen/
+site/antoine/
+site/lucas/

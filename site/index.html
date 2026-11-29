@@ -1286,7 +1286,14 @@ function render(soft) {
   if (soft && document.activeElement && document.activeElement.id === "q") { updateGridOnly(); return; }
   lastHTML = html;
   app.classList.toggle("fit", S.tab === "decouvrir");
+  const ch0 = app.querySelector(".chips"), chX = ch0 ? ch0.scrollLeft : 0; // la rangée de filtres garde sa position
   app.innerHTML = html;
+  const ch1 = app.querySelector(".chips");
+  if (ch1) {
+    ch1.scrollLeft = chX;
+    const on = ch1.querySelector('[aria-pressed="true"]');
+    if (on) { const l = on.offsetLeft - ch1.offsetLeft, r = l + on.offsetWidth; if (l < ch1.scrollLeft + 20 || r > ch1.scrollLeft + ch1.clientWidth - 20) ch1.scrollLeft = Math.max(0, l - 20); }
+  }
   bindCars();
   if (S.tab === "decouvrir") bindDeck();
   observeMore();

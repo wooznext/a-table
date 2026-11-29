@@ -1005,7 +1005,7 @@ function unskip(id) { S.skip[S.who] = mySkips().filter(x => x !== id); }
 function cardHTML(r, cls) {
   return `<div class="card ${cls}" data-id="${r.id}">
     ${r.img ? `<img src="${esc(r.img)}" alt="" decoding="async">` : `<div class="noimg">${esc(rn(r))}</div>`}
-    <div class="cap">${(l => l.length ? `<p class="likes">${avatars(l)}${esc(joinNames(l))} ${t("like", l.length)}</p>` : "")(favBy(r.id).filter(n => n !== S.who))}<h2>${esc(rn(r))}</h2><p>${r.t ? `<span>${r.t} min</span>` : ""}${r.c ? `<span>${esc(cat(r.c))}</span>` : ""}</p></div>
+    <div class="cap"><h2>${esc(rn(r))}</h2><p>${r.t ? `<span>${r.t} min</span>` : ""}${r.c ? `<span>${esc(cat(r.c))}</span>` : ""}</p></div>
     <span class="stamp yes">${t("stampYes")}</span><span class="stamp nope">${t("stampNo")}</span><span class="stamp later">${t("stampLater")}</span>
   </div>`;
 }
@@ -1157,7 +1157,7 @@ function detailHTML(r) {
   <div class="dbody">
     <h1>${esc(rn(r))}</h1>
     <div class="facts">
-      ${likers.length ? `<span class="fact">${avatars(likers)}${esc(likers.length === MEMBERS.length ? t("wholeFamily") : joinNames(likers))}</span>` : ""}
+      ${likers.length && (S.mode === "nounou" || isFav(r.id) || isNo(r.id)) ? `<span class="fact">${avatars(likers)}${esc(likers.length === MEMBERS.length ? t("wholeFamily") : joinNames(likers))}</span>` : ""}
       ${r.t ? `<span class="fact">${icon("clock")}${r.t} min</span>` : ""}
       ${r.ns ? `<span class="fact"><span class="ns" style="background:${NSCOL[r.ns] || "#888"}">${esc(r.ns)}</span>Nutri-Score</span>` : ""}
       ${r.th ? `<span class="fact">${icon("bolt")}Thermomix</span>` : ""}

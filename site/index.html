@@ -1157,7 +1157,7 @@ function detailHTML(r) {
   <div class="dbody">
     <h1>${esc(rn(r))}</h1>
     <div class="facts">
-      ${likers.length && (S.mode === "nounou" || isFav(r.id) || isNo(r.id)) ? `<span class="fact">${avatars(likers)}${esc(likers.length === MEMBERS.length ? t("wholeFamily") : joinNames(likers))}</span>` : ""}
+      ${likers.length ? `<span class="fact">${avatars(likers)}${esc(likers.length === MEMBERS.length ? t("wholeFamily") : joinNames(likers))}</span>` : ""}
       ${r.t ? `<span class="fact">${icon("clock")}${r.t} min</span>` : ""}
       ${r.ns ? `<span class="fact"><span class="ns" style="background:${NSCOL[r.ns] || "#888"}">${esc(r.ns)}</span>Nutri-Score</span>` : ""}
       ${r.th ? `<span class="fact">${icon("bolt")}Thermomix</span>` : ""}
